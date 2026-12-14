@@ -1,0 +1,141 @@
+{
+ "title": "Josephine Cochrane dishwasher short",
+ "duration": 50.5,
+ "model_id": "sonic-3.6",
+ "language": "en",
+ "how_it_works": "The 'Make Josephine Cochrane voices' workflow makes one MP3 per line with Cartesia and commits them to josephine-cochrane/voice/mp3/. 'start' is where the line is planned to begin (seconds); the preview is retimed to the real MP3 lengths. 'emotion' is a hint for Cartesia; if Cartesia refuses it, the line is made without it. Change a voice_id to change a voice, then run the workflow again.",
+ "characters": {
+  "narrator": {
+   "voice_id": "5568a7df-e5ab-4442-9fae-2e9ba1b15ad8",
+   "voice_name": "Quentin",
+   "note": "warm storyteller (same narrator as Garrett Morgan)"
+  },
+  "josephine": {
+   "voice_id": "a7b8d8fa-f6e5-4908-900e-0c11d1d82519",
+   "voice_name": "Joanie",
+   "note": "Josephine Cochrane: lively, proud, stubborn"
+  },
+  "maid": {
+   "voice_id": "d79d2b77-9192-4e10-9407-5d43ca034803",
+   "voice_name": "Siobhan",
+   "note": "young Irish maid, nervous"
+  },
+  "george": {
+   "voice_id": "630ed21c-2c5c-41cf-9d82-10a7fd668370",
+   "voice_name": "Corey",
+   "note": "George Butters, cheerful mechanic"
+  },
+  "chef": {
+   "voice_id": "17044048-bfab-44b2-9532-9c1b65e9c217",
+   "voice_name": "Alec",
+   "note": "hotel chef at the 1893 fair, amazed"
+  }
+ },
+ "lines": [
+  {
+   "id": "n1",
+   "character": "narrator",
+   "start": 0.0,
+   "text": "She had servants to wash every dish... and she still invented the dishwasher.",
+   "emotion": "curious"
+  },
+  {
+   "id": "j1",
+   "character": "josephine",
+   "start": 4.35,
+   "text": "No! That's the family china!",
+   "emotion": "angry"
+  },
+  {
+   "id": "m1",
+   "character": "maid",
+   "start": 6.1,
+   "text": "Sorry, ma'am. It just slipped.",
+   "emotion": "scared"
+  },
+  {
+   "id": "n2",
+   "character": "narrator",
+   "start": 7.75,
+   "text": "Her heirloom plates kept chipping in the sink. Again, and again.",
+   "emotion": "neutral"
+  },
+  {
+   "id": "j2",
+   "character": "josephine",
+   "start": 11.5,
+   "text": "If nobody will build a machine for this... I'll build it myself.",
+   "emotion": "determined"
+  },
+  {
+   "id": "n3",
+   "character": "narrator",
+   "start": 15.1,
+   "text": "Then her husband died. He left her about fifteen hundred dollars... and a pile of debt.",
+   "emotion": "sad"
+  },
+  {
+   "id": "n4",
+   "character": "narrator",
+   "start": 20.0,
+   "text": "So in a shed behind her house, she measured every plate, cup and saucer, and bent wire racks to hold each one.",
+   "emotion": "neutral"
+  },
+  {
+   "id": "g1",
+   "character": "george",
+   "start": 26.6,
+   "text": "Wheel's ready, Missus Cochran!",
+   "emotion": "excited"
+  },
+  {
+   "id": "j3",
+   "character": "josephine",
+   "start": 27.95,
+   "text": "Turn it!",
+   "emotion": "excited"
+  },
+  {
+   "id": "n5",
+   "character": "narrator",
+   "start": 28.7,
+   "text": "Hot soapy water sprayed up from below, while the wheel spun the dishes.",
+   "emotion": "neutral"
+  },
+  {
+   "id": "j4",
+   "character": "josephine",
+   "start": 32.9,
+   "text": "Not... one... chip.",
+   "emotion": "surprised"
+  },
+  {
+   "id": "n6",
+   "character": "narrator",
+   "start": 34.6,
+   "text": "Eighteen eighty-six: a patent. At the eighteen ninety-three World's Fair, her machines washed the dishes, and won a top prize.",
+   "emotion": "excited"
+  },
+  {
+   "id": "c1",
+   "character": "chef",
+   "start": 42.1,
+   "text": "Hotels will want hundreds of these!",
+   "emotion": "excited"
+  },
+  {
+   "id": "n7",
+   "character": "narrator",
+   "start": 44.7,
+   "text": "Her company later became KitchenAid. All because of one chipped plate.",
+   "emotion": "content"
+  },
+  {
+   "id": "j5",
+   "character": "josephine",
+   "start": 48.95,
+   "text": "You're welcome.",
+   "emotion": "content"
+  }
+ ]
+}
