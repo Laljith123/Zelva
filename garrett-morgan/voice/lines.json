@@ -1,0 +1,176 @@
+{
+ "title": "Garrett Morgan short",
+ "duration": 58.5,
+ "model_id": "sonic-3.6",
+ "language": "en",
+ "how_it_works": "Each line is made with Cartesia, then fitted into the story: it starts at \"start\" (seconds) when it fits, may start up to 0.4 s earlier, and is sped up by at most 1.2x if it would run into the next line. Mouths and captions follow the fitted voices. Change a voice_id to change a voice.",
+ "characters": {
+  "narrator": {
+   "voice_id": "5568a7df-e5ab-4442-9fae-2e9ba1b15ad8",
+   "voice_name": "Quentin",
+   "note": "calm storyteller"
+  },
+  "morgan": {
+   "voice_id": "8d7d11ff-d985-48a2-a737-1da0b6fedc8b",
+   "voice_name": "Ronan",
+   "note": "Garrett Morgan: deep, steady, confident"
+  },
+  "worker": {
+   "voice_id": "47c38ca4-5f35-497b-b1a3-415245fb35e1",
+   "voice_name": "Daniel",
+   "note": "panicked tunnel worker"
+  },
+  "police": {
+   "voice_id": "dbfa416f-d5c3-4006-854b-235ef6bdf4fd",
+   "voice_name": "Damon",
+   "note": "police officer shouting"
+  },
+  "actor": {
+   "voice_id": "ef191366-f52f-447a-a398-ed8c0f2943a1",
+   "voice_name": "Archie",
+   "note": "stage actor, grand"
+  }
+ },
+ "lines": [
+  {
+   "id": "w1",
+   "character": "worker",
+   "start": 0.85,
+   "text": "Gas! Get out!",
+   "effect": "echo"
+  },
+  {
+   "id": "n1",
+   "character": "narrator",
+   "start": 1.75,
+   "text": "An explosion just trapped a crew, deep in a tunnel under Lake Erie.",
+   "effect": "none"
+  },
+  {
+   "id": "n2",
+   "character": "narrator",
+   "start": 6.45,
+   "text": "The rescuers who rush in... don't come back out.",
+   "effect": "none"
+  },
+  {
+   "id": "n3",
+   "character": "narrator",
+   "start": 9.4,
+   "text": "So the police call one man. Garrett Morgan.",
+   "effect": "none"
+  },
+  {
+   "id": "p1",
+   "character": "police",
+   "start": 12.15,
+   "text": "Morgan! Can you get them out?",
+   "effect": "megaphone"
+  },
+  {
+   "id": "g1",
+   "character": "morgan",
+   "start": 13.65,
+   "text": "With this.",
+   "effect": "none"
+  },
+  {
+   "id": "g2",
+   "character": "morgan",
+   "start": 14.75,
+   "text": "My safety hood. Watch.",
+   "effect": "none"
+  },
+  {
+   "id": "g3",
+   "character": "morgan",
+   "start": 17.55,
+   "text": "This tube hangs low, under the smoke.",
+   "effect": "hood"
+  },
+  {
+   "id": "g4",
+   "character": "morgan",
+   "start": 19.9,
+   "text": "A wet sponge cleans the air.",
+   "effect": "hood"
+  },
+  {
+   "id": "m1",
+   "character": "morgan",
+   "start": 22.6,
+   "text": "Frank. Grab his arms.",
+   "effect": "none"
+  },
+  {
+   "id": "n6",
+   "character": "narrator",
+   "start": 24.15,
+   "text": "He and his brother Frank walk into the gas... and drag survivors out. Again. And again.",
+   "effect": "none"
+  },
+  {
+   "id": "n7",
+   "character": "narrator",
+   "start": 29.7,
+   "text": "But when the city asked for hero medals... his name wasn't on the list.",
+   "effect": "none"
+  },
+  {
+   "id": "n8",
+   "character": "narrator",
+   "start": 34.05,
+   "text": "Selling his hood was hard too. So he hired a white actor to pose as the inventor...",
+   "effect": "none"
+  },
+  {
+   "id": "a1",
+   "character": "actor",
+   "start": 39.05,
+   "text": "Behold! My invention!",
+   "effect": "room"
+  },
+  {
+   "id": "n9b",
+   "character": "narrator",
+   "start": 41.25,
+   "text": "and sat inside a smoke-filled tent, in disguise.",
+   "effect": "none"
+  },
+  {
+   "id": "g5",
+   "character": "morgan",
+   "start": 44.35,
+   "text": "Twenty minutes. Still breathing!",
+   "effect": "hood"
+  },
+  {
+   "id": "n10b",
+   "character": "narrator",
+   "start": 46.2,
+   "text": "Years later, he patented a traffic signal with a third position.",
+   "effect": "none"
+  },
+  {
+   "id": "g6",
+   "character": "morgan",
+   "start": 49.85,
+   "text": "Everyone... stop!",
+   "effect": "none"
+  },
+  {
+   "id": "n11",
+   "character": "narrator",
+   "start": 51.3,
+   "text": "Today, we call it the yellow light.",
+   "effect": "none"
+  },
+  {
+   "id": "n12",
+   "character": "narrator",
+   "start": 53.55,
+   "text": "So next time a light turns amber... that's Garrett Morgan.",
+   "effect": "none"
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+name: Garrett Morgan full HD render and release
+
+# Makes the Garrett Morgan short end to end in full HD (1080x1920) and publishes it as a release:
+#   1. voices  - Cartesia MP3s with the CARTESIA_API_KEY secret, fitted into the story timing
+#   2. scene   - draws the characters with lip-sync from those voices and builds the 9 Blender scenes
+#   3. render  - renders the 1755 frames in 20 parallel jobs and colour-grades them
+#   4. finish  - music + sound + voices mix, captions, glitch check, MP4s, release
+# Runs only when you press "Run workflow" in the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (an existing release with this tag gets its files replaced)
+        default: garrett-morgan-v6-hd
+      samples:
+        description: Render samples per pixel (higher is cleaner and slower)
+        default: '8'
+
+permissions:
+  contents: write
+
+env:
+  GM: garrett-morgan
+  PY_DEPS: numpy soundfile pillow
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -q $PY_DEPS
+      - run: bash $GM/ci/setup_paths.sh
+      - name: Make the voices with Cartesia
+        env:
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
+        run: python3 $GM/voice/cartesia.py /home/user/gm3/mp3
+      - name: Fit the voices into the story timing
+        run: python3 $GM/voice/fit.py /home/user/gm3/mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voices
+          retention-days: 3
+          path: |
+            /home/user/gm3/mp3/*.mp3
+            /home/user/gm3/vo/*.wav
+            /home/user/gm3/timeline.json
+            /home/user/gm3/words.json
+            /home/user/gm3/mouth.json
+            /home/user/gm3/plan.json
+
+  scene:
+    needs: voices
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install Blender (bpy) and fonts
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 fonts-dejavu-core
+          pip install -q bpy==4.2.0 $PY_DEPS
+      - run: bash $GM/ci/setup_paths.sh
+      - uses: actions/download-artifact@v4
+        with: { name: voices, path: /home/user/gm3 }
+      - name: Draw the characters (mouths follow the Cartesia voices)
+        env: { CARD_SIZE: '1800' }
+        run: |
+          cd /home/user/gm3/char && npm ci --no-audit --no-fund
+          bash $GITHUB_WORKSPACE/$GM/ci/cards.sh
+          du -sh /home/user/gm3/char/frames
+      - name: Build the 9 Blender scenes
+        run: |
+          cd /home/user/gm3/blend
+          for s in A B C D E; do python3 erie.py -- $s | grep -E "^saved|Error"; done
+          for s in F G H I; do python3 land.py -- $s | grep -E "^saved|Error"; done
+          ls -la /home/user/gm3/blend/*.blend
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scene
+          retention-days: 3
+          compression-level: 0
+          path: |
+            /home/user/gm3/char/frames
+            /home/user/gm3/char/meta.json
+            /home/user/gm3/blend/*.blend
+
+  render:
+    needs: scene
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: true
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install Blender (bpy) and tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 fonts-dejavu-core ffmpeg
+          pip install -q bpy==4.2.0 $PY_DEPS
+      - run: bash $GM/ci/setup_paths.sh
+      - uses: actions/download-artifact@v4
+        with: { name: scene, path: /home/user/gm3 }
+      - name: Render full HD frames
+        run: |
+          N=88; F0=$(( ${{ matrix.chunk }} * N + 1 )); F1=$(( F0 + N - 1 )); [ $F1 -gt 1755 ] && F1=1755
+          echo "F0=$F0" >> $GITHUB_ENV; echo "F1=$F1" >> $GITHUB_ENV
+          cd /home/user/gm3/blend
+          RW=1080 RH=1920 SPP=${{ inputs.samples }} python3 render_range.py $F0 $F1 | grep -E "^scene|Error"
+      - name: Colour grade
+        run: python3 $GM/post/grade.py $F0 $F1 /home/user/gm3/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.chunk }}
+          retention-days: 3
+          compression-level: 0
+          path: /home/user/gm3/out/*.jpg
+
+  finish:
+    needs: [voices, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-dejavu-core zip
+          pip install -q $PY_DEPS
+      - run: bash $GM/ci/setup_paths.sh
+      - uses: actions/download-artifact@v4
+        with: { name: voices, path: /home/user/gm3 }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'frames-*', path: /home/user/gm3/out, merge-multiple: true }
+      - name: Mix music, sound effects and voices
+        run: python3 $GM/post/mix.py voice/garrett-morgan/bed.wav /home/user/gm3/audio/mix.wav
+      - name: Make the captions and the MP4s
+        run: python3 $GM/post/assemble.py /home/user/gm3/out /home/user/gm3/audio/mix.wav /tmp/out garrett-morgan-60s-hd
+      - name: Glitch check
+        run: python3 $GM/post/glitch.py /tmp/out/garrett-morgan-60s-hd-no-captions.mp4 | tee /tmp/glitch.txt
+      - name: Pack the voices and a contact sheet
+        run: |
+          (cd /home/user/gm3/mp3 && zip -q /tmp/out/voices-mp3.zip *.mp3)
+          ffmpeg -v error -y -i /tmp/out/garrett-morgan-60s-hd-no-captions.mp4 -vf "fps=1,scale=180:320,tile=10x6" -frames:v 1 /tmp/out/contact-sheet.jpg
+          ls -la /tmp/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          retention-days: 7
+          path: /tmp/out/*
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          {
+            echo "Garrett Morgan short, full HD 1080x1920, 58.5 s, 30 fps, Cartesia voices with lip-sync. Rendered in Blender by workflow run ${{ github.run_number }} at ${{ inputs.samples }} samples."
+            echo; echo "Files: with captions, without captions, 720x1280 phone copies of both, the voice MP3s and a contact sheet."
+            echo; echo "## Voice timing (start, speed)"
+            python3 -c "import json; [print(f\"- {p['id']}: {p['start']:.2f} s, x{p['tempo']:.2f}\") for p in json.load(open('/home/user/gm3/plan.json'))]"
+            echo; echo "## Glitch check"; echo '```'; cat /tmp/glitch.txt; echo '```'
+          } > /tmp/notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" /tmp/out/* --clobber
+          else
+            gh release create "$TAG" /tmp/out/* --title "Garrett Morgan short (full HD)" --notes-file /tmp/notes.md --target "$GITHUB_SHA"
+          fi
+          gh release view "$TAG" --json url --jq .url
