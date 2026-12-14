@@ -1,0 +1,53 @@
+# Makes the Garrett Morgan voices with Cartesia, puts them on the HD video and publishes it as a release.
+# Starts only when you tap "Run workflow" (Actions tab > Make voices and release > Run workflow).
+# Needs a repository secret named CARTESIA_API_KEY (Settings > Secrets and variables > Actions).
+name: Make voices and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (leave empty for an automatic one)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Make voices and the final video
+        env:
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
+        run: |
+          python3 voice/garrett-morgan/build.py
+          cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the MP3s and the video as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: garrett-morgan-v5-cartesia
+          path: |
+            out/mp3/
+            out/lines-used.json
+            out/garrett-morgan-60s-v5-cartesia.mp4
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          TAG="${TAG_INPUT:-garrett-morgan-v5-cartesia-${GITHUB_RUN_NUMBER}}"
+          (cd out/mp3 && zip -q ../voices-mp3.zip *.mp3)
+          gh release create "$TAG" out/garrett-morgan-60s-v5-cartesia.mp4 out/voices-mp3.zip \
+            --target "$GITHUB_SHA" \
+            --title "Garrett Morgan short v5 (Cartesia voices)" \
+            --notes-file out/summary.md

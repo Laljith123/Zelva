@@ -1,0 +1,201 @@
+{
+ "title": "Garrett Morgan short, version 5",
+ "duration": 58.5,
+ "model_id": "sonic-3.6",
+ "language": "en",
+ "how_voices_are_picked": "Put a Cartesia voice id in voice_id to choose a voice. If voice_id is empty, the workflow searches your Cartesia voice library with search and gender, uses the first voice not already taken by another character, and prints which one it chose.",
+ "characters": {
+  "narrator": {
+   "voice_id": "",
+   "search": "narrator",
+   "gender": "masculine",
+   "note": "calm storyteller"
+  },
+  "morgan": {
+   "voice_id": "",
+   "search": "warm",
+   "gender": "masculine",
+   "note": "Garrett Morgan: deep, steady, confident"
+  },
+  "worker": {
+   "voice_id": "",
+   "search": "gruff",
+   "gender": "masculine",
+   "note": "panicked tunnel worker"
+  },
+  "police": {
+   "voice_id": "",
+   "search": "commanding",
+   "gender": "masculine",
+   "note": "police officer shouting"
+  },
+  "actor": {
+   "voice_id": "",
+   "search": "british",
+   "gender": "masculine",
+   "note": "stage actor, grand"
+  }
+ },
+ "lines": [
+  {
+   "id": "w1",
+   "character": "worker",
+   "start": 0.85,
+   "kokoro_length": 0.69,
+   "text": "Gas! Get out!",
+   "effect": "echo"
+  },
+  {
+   "id": "n1",
+   "character": "narrator",
+   "start": 1.75,
+   "kokoro_length": 3.85,
+   "text": "An explosion just trapped a crew, deep in a tunnel under Lake Erie.",
+   "effect": "none"
+  },
+  {
+   "id": "n2",
+   "character": "narrator",
+   "start": 6.45,
+   "kokoro_length": 2.58,
+   "text": "The rescuers who rush in... don't come back out.",
+   "effect": "none"
+  },
+  {
+   "id": "n3",
+   "character": "narrator",
+   "start": 9.4,
+   "kokoro_length": 2.57,
+   "text": "So the police call one man. Garrett Morgan.",
+   "effect": "none"
+  },
+  {
+   "id": "p1",
+   "character": "police",
+   "start": 12.15,
+   "kokoro_length": 1.19,
+   "text": "Morgan! Can you get them out?",
+   "effect": "megaphone"
+  },
+  {
+   "id": "g1",
+   "character": "morgan",
+   "start": 13.65,
+   "kokoro_length": 0.71,
+   "text": "With this.",
+   "effect": "none"
+  },
+  {
+   "id": "g2",
+   "character": "morgan",
+   "start": 14.75,
+   "kokoro_length": 1.61,
+   "text": "My safety hood. Watch.",
+   "effect": "none"
+  },
+  {
+   "id": "g3",
+   "character": "morgan",
+   "start": 17.55,
+   "kokoro_length": 2.06,
+   "text": "This tube hangs low, under the smoke.",
+   "effect": "hood"
+  },
+  {
+   "id": "g4",
+   "character": "morgan",
+   "start": 19.9,
+   "kokoro_length": 1.78,
+   "text": "A wet sponge cleans the air.",
+   "effect": "hood"
+  },
+  {
+   "id": "m1",
+   "character": "morgan",
+   "start": 22.6,
+   "kokoro_length": 1.35,
+   "text": "Frank. Grab his arms.",
+   "effect": "none"
+  },
+  {
+   "id": "n6",
+   "character": "narrator",
+   "start": 24.15,
+   "kokoro_length": 5.17,
+   "text": "He and his brother Frank walk into the gas... and drag survivors out. Again. And again.",
+   "effect": "none"
+  },
+  {
+   "id": "n7",
+   "character": "narrator",
+   "start": 29.7,
+   "kokoro_length": 3.97,
+   "text": "But when the city asked for hero medals... his name wasn't on the list.",
+   "effect": "none"
+  },
+  {
+   "id": "n8",
+   "character": "narrator",
+   "start": 34.05,
+   "kokoro_length": 4.87,
+   "text": "Selling his hood was hard too. So he hired a white actor to pose as the inventor...",
+   "effect": "none"
+  },
+  {
+   "id": "a1",
+   "character": "actor",
+   "start": 39.05,
+   "kokoro_length": 2.0,
+   "text": "Behold! My invention!",
+   "effect": "room"
+  },
+  {
+   "id": "n9b",
+   "character": "narrator",
+   "start": 41.25,
+   "kokoro_length": 2.88,
+   "text": "and sat inside a smoke-filled tent, in disguise.",
+   "effect": "none"
+  },
+  {
+   "id": "g5",
+   "character": "morgan",
+   "start": 44.35,
+   "kokoro_length": 1.59,
+   "text": "Twenty minutes. Still breathing!",
+   "effect": "hood"
+  },
+  {
+   "id": "n10b",
+   "character": "narrator",
+   "start": 46.2,
+   "kokoro_length": 3.47,
+   "text": "Years later, he patented a traffic signal with a third position.",
+   "effect": "none"
+  },
+  {
+   "id": "g6",
+   "character": "morgan",
+   "start": 49.85,
+   "kokoro_length": 1.27,
+   "text": "Everyone... stop!",
+   "effect": "none"
+  },
+  {
+   "id": "n11",
+   "character": "narrator",
+   "start": 51.3,
+   "kokoro_length": 1.82,
+   "text": "Today, we call it the yellow light.",
+   "effect": "none"
+  },
+  {
+   "id": "n12",
+   "character": "narrator",
+   "start": 53.55,
+   "kokoro_length": 3.27,
+   "text": "So next time a light turns amber... that's Garrett Morgan.",
+   "effect": "none"
+  }
+ ]
+}
