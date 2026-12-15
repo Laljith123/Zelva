@@ -1,0 +1,137 @@
+{
+ "n1": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "She had servants to wash every dish... and she still invented the dishwasher.",
+  "dur": 4.385,
+  "sr": 24000,
+  "ph": "\u0283i\u02d0 h\u00e6d s\u02c8\u025c\u02d0v\u0259nts t\u0259 w\u02c8\u0251\u02d0\u0283 \u02c8\u025bv\u0279i d\u02c8\u026a\u0283... \u00e6nd \u0283i\u02d0 st\u02c8\u026al \u026anv\u02c8\u025bnt\u1d7bd \u00f0\u0259 d\u02c8\u026a\u0283w\u0251\u02d0\u0283\u025a.",
+  "src": "cartesia"
+ },
+ "j1": {
+  "spk": "jo",
+  "voice": "af_heart",
+  "text": "No! That's the family china!",
+  "dur": 2.239,
+  "sr": 24000,
+  "ph": "n\u02c8o\u028a! \u00f0\u00e6ts \u00f0\u0259 f\u02c8\u00e6m\u026ali t\u0283\u02c8a\u026an\u0259!",
+  "src": "cartesia"
+ },
+ "m1": {
+  "spk": "maid",
+  "voice": "bf_isabella",
+  "text": "Sorry, ma'am. It just slipped.",
+  "dur": 1.979,
+  "sr": 24000,
+  "ph": "s\u02c8\u0251\u02d0\u0279i, m\u02c8\u00e6m. \u026at d\u0292\u02c8\u028cst sl\u02c8\u026apt.",
+  "src": "cartesia"
+ },
+ "n2": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "Her heirloom plates kept chipping in the sink. Again, and again.",
+  "dur": 4.111,
+  "sr": 24000,
+  "ph": "h\u025c\u02d0\u0279 \u02c8\u025b\u0279lu\u02d0m pl\u02c8e\u026ats k\u02c8\u025bpt t\u0283\u02c8\u026ap\u026a\u014b \u026an\u00f0\u0259 s\u02c8\u026a\u014bk. \u0250\u0261\u02c8\u025bn, \u00e6nd \u0250\u0261\u02c8\u025bn.",
+  "src": "cartesia"
+ },
+ "j2": {
+  "spk": "jo",
+  "voice": "af_heart",
+  "text": "If nobody will build a machine for this... I'll build it myself.",
+  "dur": 3.775,
+  "sr": 24000,
+  "ph": "\u026af n\u02c8o\u028ab\u0251\u02d0di w\u026al b\u02c8\u026ald \u0250 m\u0259\u0283\u02c8i\u02d0n f\u0254\u02d0\u0279 \u00f0\u02c8\u026as... a\u026al b\u02c8\u026ald \u026at ma\u026as\u02c8\u025blf.",
+  "src": "cartesia"
+ },
+ "n3": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "Then her husband died. He left her about fifteen hundred dollars... and a pile of debt.",
+  "dur": 5.827,
+  "sr": 24000,
+  "ph": "\u00f0\u02c8\u025bn h\u025c\u02d0 h\u02c8\u028csb\u0259nd d\u02c8a\u026ad. hi\u02d0 l\u02c8\u025bft h\u025c\u02d0\u0279 \u0250b\u02cca\u028at f\u02c8\u026afti\u02d0n h\u02c8\u028cnd\u0279\u026ad d\u02c8\u0251\u02d0l\u025az... \u00e6nd \u0250 p\u02c8a\u026al \u028cv d\u02c8\u025bt.",
+  "src": "cartesia"
+ },
+ "n4": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "So in a shed behind her house, she measured every plate, cup and saucer, and bent wire racks to hold each one.",
+  "dur": 6.936,
+  "sr": 24000,
+  "ph": "s\u02cco\u028a \u026an \u0250 \u0283\u02c8\u025bd b\u1d7bh\u02cca\u026and h\u025c\u02d0 h\u02c8a\u028as, \u0283i\u02d0 m\u02c8\u025b\u0292\u025ad \u02c8\u025bv\u0279i pl\u02c8e\u026at, k\u02c8\u028cp \u00e6nd s\u02c8\u0254\u02d0s\u025a, \u00e6nd b\u02c8\u025bnt w\u02c8a\u026a\u025a \u0279\u02c8\u00e6ks t\u0259 h\u02c8o\u028ald \u02c8i\u02d0t\u0283 w\u02cc\u028cn.",
+  "src": "cartesia"
+ },
+ "g1": {
+  "spk": "george",
+  "voice": "am_puck",
+  "text": "Wheel's ready, Missus Cochran!",
+  "dur": 1.607,
+  "sr": 24000,
+  "ph": "w\u02c8i\u02d0lz \u0279\u02c8\u025bdi, m\u02c8\u026as\u0259s k\u02c8\u0251\u02d0k\u0279\u0259n!",
+  "src": "cartesia"
+ },
+ "j3": {
+  "spk": "jo",
+  "voice": "af_heart",
+  "text": "Turn it!",
+  "dur": 0.772,
+  "sr": 24000,
+  "ph": "t\u02c8\u025c\u02d0n \u026at!",
+  "src": "cartesia"
+ },
+ "n5": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "Hot soapy water sprayed up from below, while the wheel spun the dishes.",
+  "dur": 4.244,
+  "sr": 24000,
+  "ph": "h\u02c8\u0251\u02d0t s\u02c8o\u028api w\u02c8\u0254\u02d0\u027e\u025a sp\u0279\u02c8e\u026ad \u02cc\u028cp f\u0279\u028cm b\u1d7bl\u02c8o\u028a, w\u02cca\u026al \u00f0\u0259 w\u02c8i\u02d0l sp\u02c8\u028cn \u00f0\u0259 d\u02c8\u026a\u0283\u1d7bz.",
+  "src": "cartesia"
+ },
+ "j4": {
+  "spk": "jo",
+  "voice": "af_heart",
+  "text": "Not... one... chip.",
+  "dur": 2.296,
+  "sr": 24000,
+  "ph": "n\u02c8\u0251\u02d0t... w\u02cc\u028cn... t\u0283\u02c8\u026ap.",
+  "src": "cartesia"
+ },
+ "n6": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "Eighteen eighty-six: a patent. At the eighteen ninety-three World's Fair, her machines washed the dishes, and won a top prize.",
+  "dur": 7.547,
+  "sr": 24000,
+  "ph": "\u02c8e\u026ati\u02d0n \u02c8e\u026a\u027eis\u02c8\u026aks: \u0250 p\u02c8\u00e6\u0294nt. \u00e6t \u00f0\u026a \u02c8e\u026ati\u02d0n n\u02c8a\u026anti\u03b8\u0279\u02c8i\u02d0 w\u02c8\u025c\u02d0ldz f\u02c8\u025b\u0279, h\u025c\u02d0 m\u0259\u0283\u02c8i\u02d0nz w\u02c8\u0251\u02d0\u0283t \u00f0\u0259 d\u02c8\u026a\u0283\u1d7bz, \u00e6nd w\u02c8\u028cn \u0250 t\u02c8\u0251\u02d0p p\u0279\u02c8a\u026az.",
+  "src": "cartesia"
+ },
+ "c1": {
+  "spk": "chef",
+  "voice": "bm_george",
+  "text": "Hotels will want hundreds of these!",
+  "dur": 2.086,
+  "sr": 24000,
+  "ph": "ho\u028at\u02c8\u025blz w\u026al w\u02c8\u0254nt h\u02c8\u028cnd\u0279\u026adz \u028cv \u00f0\u02c8i\u02d0z!",
+  "src": "cartesia"
+ },
+ "n7": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "Her company later became KitchenAid. All because of one chipped plate.",
+  "dur": 4.462,
+  "sr": 24000,
+  "ph": "h\u025c\u02d0 k\u02c8\u028cmp\u0259ni l\u02c8e\u026a\u027e\u025a b\u026ak\u02cce\u026am k\u02c8\u026at\u0283\u0259n \u02c8e\u026ad. \u02c8\u0254\u02d0l b\u026ak\u02c8\u028cz \u028cv w\u02c8\u028cn t\u0283\u02c8\u026apt pl\u02c8e\u026at.",
+  "src": "cartesia"
+ },
+ "j5": {
+  "spk": "jo",
+  "voice": "af_heart",
+  "text": "You're welcome.",
+  "dur": 0.765,
+  "sr": 24000,
+  "ph": "j\u028a\u0279 w\u02c8\u025blk\u028cm.",
+  "src": "cartesia"
+ }
+}

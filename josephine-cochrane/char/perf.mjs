@@ -1,0 +1,114 @@
+// Performance engine: turns sparse acting keys into a pose for every frame.
+// Layers: keyed poses (eased) -> springs (brows overshoot, bun/skirt lag) -> walk from the Blender plan (feet never slide)
+// -> auto blinks (2 close / 1 hold / 3 open, on look changes and every few seconds, held back in fear) -> lip sync from the voices.
+import fs from 'fs';
+import { MOUTH } from './rig.mjs';
+export const FPS = 30;
+const SPEECH = JSON.parse(fs.readFileSync('/home/user/cj/char/speech.json'));
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const smooth = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+const isNum = v => typeof v === 'number';
+
+// flatten nested pose objects to paths: face.browL.0 etc.
+function flat(o, pre = '', out = {}) {
+  for (const [k, v] of Object.entries(o)) {
+    const key = pre ? pre + '.' + k : k;
+    if (Array.isArray(v)) v.forEach((x, i) => isNum(x) ? out[key + '.' + i] = x : null);
+    else if (v && typeof v === 'object') flat(v, key, out);
+    else out[key] = v;
+  }
+  return out;
+}
+function setPath(o, path, v) { const ks = path.split('.'); let c = o; for (let i = 0; i < ks.length - 1; i++) { const k = ks[i], nk = ks[i + 1]; if (c[k] == null) c[k] = /^\d+$/.test(nk) ? [] : {}; c = c[k]; } c[ks[ks.length - 1]] = v; }
+function getPath(o, path) { let c = o; for (const k of path.split('.')) { if (c == null) return undefined; c = c[k]; } return c; }
+
+const BASE = { face: { look: -0.2, tilt: 0, gx: 0, gy: 0, lidL: 0.08, lidR: 0.08, lidBL: 0, lidBR: 0, browL: [0, 0], browR: [0, 0], open: 0, smile: 0.1, mwide: 0, teeth: 0,
+  press: 0, wide: 0, sq: 0, smirk: 0, blush: 0, hx: 0, hy: 0, nod: 0, nodX: 0 }, hands: { B: [4, -38, 1], F: [-3, -38, 1] }, lean: 0, crouch: 0, dir: -1, idle: 1 };
+
+// Track: { name, outfit, t0, t1, keys: [[t, pose, dur?]], speaker, plan (from Blender), blinkSeed, extra(t, P) }
+export function build(tr) {
+  const f0 = Math.round(tr.t0 * FPS) + 1, f1 = Math.round(tr.t1 * FPS) + 1, N = f1 - f0 + 1;
+  // ---- keyed channels: each key eases from the value before it over its duration (default 0.3 s)
+  const keys = [[tr.t0 - 1, BASE, 0], ...tr.keys].map(([t, p, d]) => [t, flat(p), d ?? 0.3]);
+  const chans = new Set(); keys.forEach(k => Object.keys(k[1]).forEach(c => chans.add(c)));
+  const discrete = new Set(); keys.forEach(k => Object.entries(k[1]).forEach(([c, v]) => (!isNum(v) || c === 'dir' || c === 'noblink') && discrete.add(c)));
+  const raw = Array.from({ length: N }, () => ({}));
+  for (const c of chans) {
+    let prev = getPath(BASE, c) ?? (discrete.has(c) ? null : 0), cur = prev, kt = -1e9, kd = 0, from = prev, to = prev;
+    const ks = keys.filter(k => k[1][c] !== undefined);
+    let ki = 0;
+    for (let i = 0; i < N; i++) {
+      const t = (f0 + i - 1) / FPS;
+      while (ki < ks.length && ks[ki][0] <= t) { from = discrete.has(c) ? to : (kd > 0 ? from + (to - from) * smooth((ks[ki][0] - kt) / kd) : to); to = ks[ki][1][c]; kt = ks[ki][0]; kd = ks[ki][2]; ki++; }
+      if (discrete.has(c)) cur = to; else cur = kd > 0 ? from + (to - from) * smooth((t - kt) / kd) : to;
+      raw[i][c] = cur;
+    }
+  }
+  // ---- walk from the plan: speed weight, signed card speed, integrated stride phase
+  const plan = tr.plan?.frames ?? {};
+  let phase = 0, Wv = 0, dirS = getPath(raw[0], 'dir') ?? -1, swayV = 0, sway = 0, bunV = 0, bun = 0, prevLook = raw[0]['face.look'] ?? 0, prevHx = 0;
+  // springs for brows and secondary motion
+  const springs = {}; const spr = (name, target, k = 260, damp = 20) => { const s = springs[name] ?? (springs[name] = { x: target, v: 0 }); const n = 12, dt = 1 / FPS / n; for (let j = 0; j < n; j++) { const a = k * (target - s.x) - damp * s.v; s.v += a * dt; s.x += s.v * dt; } return s.x; };
+  // ---- blinks: auto every 2.5..4.5 s and right after big look changes; suppressed while eyes are wide (fear, shock)
+  let seed = tr.blinkSeed ?? 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const blinkAt = new Set(); for (let t = tr.t0 + 0.6 + rnd(); t < tr.t1; t += 2.5 + rnd() * 2.0) blinkAt.add(Math.round(t * FPS) + 1);
+  for (let i = 1; i < N; i++) if (Math.abs((raw[i]['face.look'] ?? 0) - (raw[i - 1]['face.look'] ?? 0)) > 0.06 && Math.abs((raw[i]['face.look'] ?? 0) - (raw[Math.max(0, i - 6)]['face.look'] ?? 0)) > 0.35) blinkAt.add(f0 + i);
+  for (const b of tr.blinks ?? []) blinkAt.add(Math.round(b * FPS) + 1);
+  const BL = [0.55, 1, 1, 0.72, 0.38, 0.12];   // close 2, hold 1, open 3
+  const blink = new Float32Array(N); let lastB = -99;
+  for (const fb of [...blinkAt].sort((a, b) => a - b)) {
+    const i0 = fb - f0; if (i0 < 0 || i0 >= N || fb - lastB < 10) continue;
+    if ((raw[i0]['face.wide'] ?? 0) > 0.45 || raw[i0]['noblink']) continue;
+    lastB = fb; BL.forEach((v, j) => { if (i0 + j < N) blink[i0 + j] = Math.max(blink[i0 + j], v); });
+  }
+  const spk = tr.speaker ? SPEECH[tr.speaker] ?? {} : {};
+  const out = [];
+  for (let i = 0; i < N; i++) {
+    const f = f0 + i, t = (f - 1) / FPS, R = raw[i];
+    const P = { t, outfit: tr.outfit, seed: tr.seed ?? 0 };
+    for (const [c, v] of Object.entries(R)) setPath(P, c, v);
+    // walk
+    const pf = plan[f] ?? plan[String(f)]; const vc = pf ? pf[0] : 0, ws = pf ? pf[1] : 0;
+    Wv += (clamp(ws / 0.55, 0, 1) - Wv) * 0.35;
+    const W = smooth(Wv);
+    if (W > 0.02) {
+      const v = Math.max(1, Math.abs(vc)), st = 0.6, fr = Math.max(0.95, v * st / 44);
+      phase = (phase + fr / FPS) % 1;
+      P.loco = 'walk'; P.walkW = W; P.vcard = v; P.wphase = phase;
+      if (Math.abs(vc) > 12) dirS = vc > 0 ? 1 : -1;
+      // arms swing opposite to the legs, unless the hands are busy (carry: 1)
+      const carry = R['carry'] ?? 0, sw = Math.sin(2 * Math.PI * phase) * 11 * W * (1 - carry);
+      P.hands = P.hands ?? { B: [4, -38, 1], F: [-3, -38, 1] };
+      P.hands.B = [P.hands.B[0] * (1 - W * (1 - carry)) + (4 + sw) * W * (1 - carry), P.hands.B[1], P.hands.B[2] ?? 1];
+      P.hands.F = [P.hands.F[0] * (1 - W * (1 - carry)) + (-3 - sw) * W * (1 - carry), P.hands.F[1], P.hands.F[2] ?? 1];
+    } else { dirS = R['dir'] ?? dirS; }
+    if (W <= 0.02 && R['dir'] !== undefined) dirS = R['dir'];
+    // turn: squash through the middle over ~5 frames
+    const flipT = -dirS; P.flip = spr('flip', flipT, 900, 60); if (Math.abs(P.flip) < 0.12) P.flip = Math.sign(P.flip || flipT) * 0.12;
+    // secondary: skirt sway lags the card speed, bun lags the head
+    sway = spr('sway', clamp(-vc / 160, -1, 1) * W + Math.sin(t * 1.3) * 0.08, 90, 9);
+    P.sway = sway;
+    const hx = (P.face.look ?? 0) * 8 + (P.face.hx ?? 0);
+    P.face.bunLag = clamp(spr('bun', (hx - prevHx) * 3 + (W > 0.1 ? Math.sin(2 * Math.PI * phase * 2) * 0.4 * W : 0), 140, 10), -1.5, 1.5); prevHx = hx;
+    // brows: underdamped springs (they pop and settle)
+    for (const s of ['browL', 'browR']) P.face[s] = [spr(s + '0', P.face[s][0], 320, 16), spr(s + '1', P.face[s][1], 320, 16)];
+    // lip sync
+    const sp = spk[String(f)];
+    if (sp) {
+      const [vis, open, acc] = sp, m = MOUTH[vis] ?? [0, 0, 0], jaw = R['jaw'] ?? 1;
+      P.face.open = Math.max(P.face.open ?? 0, open * m[0] * jaw * 1.05);
+      P.face.mwide = (P.face.mwide ?? 0) * 0.5 + m[1] * open;
+      if (m[2] && open > 0.25) P.face.teeth = 1;
+      if (vis === 'MBP') { P.face.press = 1; P.face.open = Math.min(P.face.open, 0.05); }
+      if (acc > 0.05 && !R['noaccent']) { P.face.browL[0] += acc * 1.6; P.face.browR[0] += acc * 1.6; }
+    }
+    // accent nods and head bobs, filtered
+    const accN = sp ? sp[2] : 0;
+    P.face.nod = (P.face.nod ?? 0) + spr('nod', accN * 1.8 * (R['noaccent'] ? 0 : 1), 160, 14);
+    // blinks over the keyed lids
+    if (blink[i] > 0) { P.face.lidL = Math.max(P.face.lidL ?? 0, blink[i]); P.face.lidR = Math.max(P.face.lidR ?? 0, blink[i]); }
+    if (tr.extra) tr.extra(t, P, R);
+    out.push([f, P]);
+  }
+  return out;
+}
