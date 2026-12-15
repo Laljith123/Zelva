@@ -1,8 +1,8 @@
 # Phoneme visemes timed to each voice line's energy. Output char/speech.json: per speaker, per global frame (30 fps):
 # [vis, open, accent] where vis is a mouth shape, open 0..1 the jaw, accent 1 on a stressed loud syllable.
-import json, numpy as np, soundfile as sf, sys
+import json, numpy as np, soundfile as sf, sys, os
 sys.path.insert(0, '/home/user/cj/audio'); from timeline import T
-FPS = 30
+FPS = int(os.environ.get('FPS', 30))
 info = json.load(open('/home/user/cj/vo/info.json'))
 VOW = {'A': set('ɑaæʌɐəɚɜ'), 'E': set('eɛiɪᵻ'), 'O': set('oɔʊu')}
 CON = {'MBP': set('mbp'), 'FV': set('fv'), 'U': set('w'), 'T': set('θðtdnlszʔɾ'), 'K': set('kgŋhɡ'), 'SH': set('ʃʒ'), 'R': set('ɹr'), 'E': set('j')}
@@ -34,7 +34,7 @@ for lid, t0 in T.items():
     for (v, w, acc), s, e in zip(units, starts, cw):
         if w == 0: continue
         f0 = int(np.searchsorted(ce, s)); f1 = max(f0 + 1, int(np.searchsorted(ce, e)))
-        if v == 'MBP': f1 = max(f1, f0 + 2)                       # hold closed lips 2 frames
+        if v == 'MBP': f1 = max(f1, f0 + round(0.067 * FPS))                       # hold closed lips 2 frames
         for f in range(f0, min(n, f1)):
             if frames[f][0] == 'MBP' and v != 'MBP': continue
             frames[f] = [v, 0, 1 if acc and f == f0 else 0]
@@ -43,7 +43,7 @@ for lid, t0 in T.items():
         loud = min(1, env[f] * 1.6)
         frames[f][1] = round(base * (0.35 + 0.65 * loud), 3) if loud > 0.06 or frames[f][0] == 'MBP' else 0
         if loud <= 0.06 and frames[f][0] != 'MBP': frames[f][0] = 'REST'
-    g0 = round(t0 * FPS) + 1 - 2                                  # mouth leads the sound by 2 frames
+    g0 = round(t0 * FPS) + 1 - round(0.067 * FPS)                                  # mouth leads the sound by 2 frames
     sp = out.setdefault(d['spk'], {})
     for f, fr in enumerate(frames): sp[str(g0 + f)] = fr
     print(lid, d['spk'], g0, n, ''.join(x[0][0] for x in frames[:60]))

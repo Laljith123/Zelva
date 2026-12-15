@@ -1,7 +1,8 @@
 """v3 helpers: materials, primitives, cards, smoke, effects, camera with roll, render settings."""
 import bpy, math, random, json, os
 from mathutils import Vector, Matrix, Quaternion
-FPS = 30
+FPS = int(os.environ.get('FPS', 30))
+SMK = 3 if FPS <= 30 else 2   # smoke update step (frames)
 F = lambda s: round(s * FPS) + 1
 CHAR = "/home/user/cj/char/frames/"
 PLAN = os.environ.get("PLAN") == "1"
@@ -191,14 +192,14 @@ def ballistic(o, t0, p0, v0, life, g=9.8, s0=1.0, spin=None, drag=0.0):
 def sparks(origin, t0, n=12, spread=3.0, up=2.0, life=0.5, col=(1, 0.6, 0.2), es=60, dirv=(0, 0, 0)):
     m = emit("spark", col, es)
     for k in range(n):
-        o = box(f"spark{t0}_{k}", origin, (0.012, 0.012, 0.05), m); o.visible_shadow = False
+        o = box(f"spark{t0}_{k}", (0, 0, 0), (0.012, 0.012, 0.05), m); o.visible_shadow = False
         v = (random.uniform(-1, 1) * spread + dirv[0], random.uniform(-1, 1) * spread + dirv[1], random.uniform(0.2, 1) * up + dirv[2])
         ballistic(o, t0 + random.uniform(0, 0.05), origin, v, life * random.uniform(0.6, 1.2), s0=random.uniform(0.6, 1.4), spin=(3, 5, 2))
 
 def debris(origin, t0, n=20, speed=6.0, dirv=(0, -1, 0.3), col=(0.25, 0.17, 0.12), life=1.2, size=0.08):
     m = pbr("rock", col, 0.9)
     for k in range(n):
-        s = random.uniform(0.4, 1.6) * size; o = box(f"deb{t0}_{k}", origin, (s, s * 0.8, s * 0.7), m)
+        s = random.uniform(0.4, 1.6) * size; o = box(f"deb{t0}_{k}", (0, 0, 0), (s, s * 0.8, s * 0.7), m)
         d = Vector(dirv).normalized() * speed * random.uniform(0.5, 1.2) + Vector((random.uniform(-2, 2), random.uniform(-2, 2), random.uniform(-1, 2)))
         ballistic(o, t0, origin, d, life * random.uniform(0.7, 1.2), spin=(random.uniform(-9, 9), random.uniform(-9, 9), random.uniform(-9, 9)), drag=0.6)
 
@@ -212,17 +213,23 @@ def fireball(loc, t0, r=1.6, dur=1.2, es=30):
 def flash(loc, t0, energy=8000, col=(1, 0.97, 0.9), dur=0.25, size=0.2):
     L = light("POINT", loc, 0, col, size); key_light(L, ((t0 - 0.02, 0), (t0, energy), (t0 + dur, 0))); return L
 
-def motes(center, size, n=60, t0=0, t1=60, col=(1, 0.85, 0.6), es=3.0, r=0.006):
+def motes(center, size, n=60, t0=0, t1=60, col=(1, 0.85, 0.6), es=3.0, r=0.006, drift=0.12):
     m = emit("mote", col, es)
     for k in range(n):
         p = Vector(center) + Vector((random.uniform(-1, 1) * size[0], random.uniform(-1, 1) * size[1], random.uniform(-1, 1) * size[2]))
         o = sphere(f"mote{k}", p, r * random.uniform(0.6, 1.4), m, sub=1); o.visible_shadow = False
+        if drift:      # slow wander so the air feels alive (a key every 0.5 s, smooth in between)
+            sc = bpy.context.scene; ta, tb = (sc.frame_start - 1) / FPS, sc.frame_end / FPS; ph = [random.uniform(0, 6.283) for _ in range(3)]
+            t = ta
+            while t <= tb + 0.5:
+                o.location = p + Vector((math.sin(t * 0.7 + ph[0]) * drift, math.sin(t * 0.55 + ph[1]) * drift, math.sin(t * 0.45 + ph[2]) * drift * 0.7 + 0.03 * (t - ta)))
+                o.keyframe_insert("location", frame=F(t)); t += 0.5
 
 def confetti(center, size, t0, t1, n=120, fall=1.2):
     cols = [(0.9, 0.15, 0.1), (0.95, 0.85, 0.2), (0.15, 0.35, 0.9), (0.95, 0.95, 0.95), (0.2, 0.7, 0.3)]
     mats = [pbr(f"conf{i}", c, 0.4, **{"Emission Color": (*c, 1), "Emission Strength": 0.4}) for i, c in enumerate(cols)]
     for k in range(n):
-        o = box(f"conf{k}", center, (0.05, 0.035, 0.002), random.choice(mats)); o.visible_shadow = False
+        o = box(f"conf{k}", (0, 0, 0), (0.05, 0.035, 0.002), random.choice(mats)); o.visible_shadow = False
         p = Vector(center) + Vector((random.uniform(-1, 1) * size[0], random.uniform(-1, 1) * size[1], random.uniform(0, 1) * size[2]))
         ts = t0 + random.uniform(0, 0.6)
         for i in range(0, 9):
@@ -274,8 +281,8 @@ def cam_keys(cam, E, K, interp="BEZIER"):
 def shake(E, t0, t1, amp, scale=1.5):
     for nm in ("aim", "cpos"):
         for fc in E[nm].animation_data.action.fcurves:
-            md = fc.modifiers.new("NOISE"); md.scale = scale; md.strength = amp * (1 if nm == "aim" else 0.4); md.phase = random.uniform(0, 50)
-            md.use_restricted_range = True; md.frame_start, md.frame_end = F(t0), F(t1); md.blend_in = 2; md.blend_out = 5
+            md = fc.modifiers.new("NOISE"); md.scale = scale * FPS / 30; md.strength = amp * (1 if nm == "aim" else 0.4); md.phase = random.uniform(0, 50)
+            md.use_restricted_range = True; md.frame_start, md.frame_end = F(t0), F(t1); md.blend_in = round(2 * FPS / 30); md.blend_out = round(5 * FPS / 30)
 
 def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - Punchy", glare=0.9, card_face=True):
     s = bpy.context.scene
@@ -290,7 +297,7 @@ def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - 
             o = c["o"]; p = c["path"](t) if c["path"] else c["loc"]
             o.location = p + Vector((0, 0, c["z"])); o.keyframe_insert("location", frame=f)
             dd = cp - o.location; o.rotation_euler = (math.radians(90), 0, math.atan2(dd.x, -dd.y)); o.keyframe_insert("rotation_euler", frame=f)
-        if f % 3 == 1 or f == s.frame_end:
+        if f % SMK == 1 % SMK or f == s.frame_end:
             for sm in SMOKE:
                 o = sm["o"]; age = t - (sm["t_on"] if sm["t_on"] is not None else (s.frame_start - 1) / FPS)
                 o.location = sm["base"] + sm["drift"] * max(0, age); dd = cp - o.location
@@ -372,3 +379,84 @@ def veil(cam, keys, col=(0.86, 0.87, 0.88)):
     lo, hi = keys[0][0], keys[-1][0]
     key_vis(vo, lo if keys[0][1] == 0 else None, hi if keys[-1][1] == 0 else None)
     return vo
+
+
+def _keyrange():
+    sc = bpy.context.scene; return (sc.frame_start - 1) / FPS, sc.frame_end / FPS
+
+def birds(center, n=5, radius=6.0, spread=1.5, speed=0.6, span=0.45, col=(0.08, 0.07, 0.07), seed=0):
+    """a few dark birds wheeling on wide circles, wings flapping with glides; keyed every 1/25 s"""
+    rnd = random.Random(seed); m = pbr(f"bird{seed}", col, 0.7); ta, tb = _keyrange()
+    for k in range(n):
+        g = bpy.data.objects.new("bird", None); bpy.context.scene.collection.objects.link(g)
+        body = box("birdbody", (0, 0, 0), (span * 0.42, span * 0.09, span * 0.07), m); body.parent = g; body.visible_shadow = False
+        wings = []
+        for sgn in (1, -1):
+            h = bpy.data.objects.new("hinge", None); bpy.context.scene.collection.objects.link(h); h.parent = g
+            w = box("wing", (0.0, sgn * span * 0.25, 0), (span * 0.2, span * 0.5, span * 0.012), m); w.parent = h; w.visible_shadow = False
+            wings.append((h, sgn))
+        r = radius * rnd.uniform(0.6, 1.1); a0 = rnd.uniform(0, 6.283); om = speed / r * rnd.choice((1, -1)); z0 = center[2] + rnd.uniform(-spread, spread)
+        fq = rnd.uniform(5.5, 7.5); ph = rnd.uniform(0, 6.283); t = ta
+        while t <= tb + 0.04:
+            a = a0 + om * t; x = center[0] + r * math.cos(a) * 1.4; y = center[1] + r * math.sin(a); z = z0 + 0.4 * math.sin(t * 0.8 + ph)
+            g.location = (x, y, z); g.rotation_euler = (0, 0, a + (math.pi / 2 if om > 0 else -math.pi / 2)); g.keyframe_insert("location", frame=F(t)); g.keyframe_insert("rotation_euler", frame=F(t))
+            glide = 0.5 + 0.5 * math.sin(t * 0.9 + ph)                 # flap in bursts, glide between
+            fl = math.sin(t * fq * 6.283) * (0.75 if glide > 0.35 else 0.12) + 0.1
+            for h, sgn in wings: h.rotation_euler = (sgn * fl, 0, 0); h.keyframe_insert("rotation_euler", frame=F(t))
+            t += 0.04
+
+def chicken(loc, heading=0.0, seed=0, col=(0.92, 0.88, 0.8)):
+    """a hen pecking at the yard: body, neck that dips to peck, comb, tail; turns now and then"""
+    rnd = random.Random(seed); ta, tb = _keyrange()
+    mb = pbr(f"hen{seed}", col, 0.85); mr = pbr("comb", (0.75, 0.08, 0.06), 0.6); my = pbr("beak", (0.9, 0.65, 0.15), 0.5); mk = pbr("henleg", (0.85, 0.6, 0.2), 0.6)
+    g = bpy.data.objects.new("hen", None); bpy.context.scene.collection.objects.link(g); g.location = loc
+    b = sphere("henbody", (0, 0, 0.2), 0.13, mb, sub=2); b.scale = (1.35, 0.9, 0.95); b.parent = g
+    t_ = sphere("hentail", (-0.15, 0, 0.29), 0.07, mb, sub=1); t_.scale = (0.7, 0.45, 1.3); t_.parent = g
+    for dy in (-0.04, 0.04): c = cyl("henleg", (0.0, dy, 0.05), 0.008, 0.1, mk, v=6); c.parent = g
+    nk = bpy.data.objects.new("henneck", None); bpy.context.scene.collection.objects.link(nk); nk.parent = g; nk.location = (0.12, 0, 0.26)
+    h = sphere("henhead", (0.06, 0, 0.1), 0.055, mb, sub=2); h.parent = nk
+    n_ = sphere("henneckm", (0.03, 0, 0.05), 0.05, mb, sub=1); n_.scale = (0.8, 0.8, 1.3); n_.parent = nk
+    cm = sphere("hencomb", (0.06, 0, 0.16), 0.03, mr, sub=1); cm.scale = (1.3, 0.4, 0.8); cm.parent = nk
+    bk = box("henbeak", (0, 0, 0), (0.04, 0.02, 0.02), my); bk.parent = nk; bk.location = (0.125, 0, 0.095)
+    for o in (b, t_, h, n_, cm, bk): o.visible_shadow = True
+    t = ta; hd = heading; nextturn = ta + rnd.uniform(1, 3); pecks = []
+    tp = ta + rnd.uniform(0.2, 1.0)
+    while tp < tb: pecks.append(tp); tp += rnd.uniform(0.7, 1.8)
+    while t <= tb + 0.04:
+        if t >= nextturn: hd += rnd.uniform(-0.9, 0.9); nextturn = t + rnd.uniform(1.5, 3.5)
+        g.rotation_euler = (0, 0, hd); g.keyframe_insert("rotation_euler", frame=F(t))
+        dip = 0.0
+        for p in pecks:
+            u = (t - p) / 0.28
+            if 0 <= u <= 1: dip = max(dip, math.sin(math.pi * u))
+        nk.rotation_euler = (0, math.radians(75) * dip, 0); nk.keyframe_insert("rotation_euler", frame=F(t))
+        t += 0.04
+    for o in (g, nk):
+        for fc in o.animation_data.action.fcurves:
+            for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+
+def bulbs(a, b, n=20, sag=0.4, r=0.035, es=6.0, col=(1.0, 0.86, 0.6), wire=None, lights_every=0):
+    """a string of glowing electric bulbs hanging in a curve from a to b"""
+    m = emit("bulb", col, es); a, b = Vector(a), Vector(b)
+    pts = [a.lerp(b, i / (n - 1)) - Vector((0, 0, sag * math.sin(math.pi * i / (n - 1)))) for i in range(n)]
+    for i, p in enumerate(pts):
+        o = sphere("bulb", p - Vector((0, 0, 0.05)), r, m, sub=1); o.visible_shadow = False
+        if lights_every and i % lights_every == 0: light("POINT", p - Vector((0, 0, 0.08)), 25, col, 0.05)
+    if wire is not None:
+        for i in range(n - 1):
+            c = (pts[i] + pts[i + 1]) / 2; d = pts[i + 1] - pts[i]
+            o = box("bwire", (0, 0, 0), (d.length, 0.008, 0.008), wire); o.location = c
+            o.rotation_euler = (0, -math.atan2(d.z, math.hypot(d.x, d.y)), math.atan2(d.y, d.x))
+
+def pennants(a, b, n=16, sag=0.5, size=0.28, mats=(), seed=0):
+    """triangular pennants on a sagging line, each swinging a little in the air"""
+    rnd = random.Random(seed); a, b = Vector(a), Vector(b); ta, tb = _keyrange(); hd = math.atan2((b - a).y, (b - a).x)
+    for i in range(n):
+        u = (i + 0.5) / n; p = a.lerp(b, u) - Vector((0, 0, sag * math.sin(math.pi * u)))
+        me = bpy.data.meshes.new("pen"); w = size * 0.5
+        me.from_pydata([(-w, 0, 0), (w, 0, 0), (0, 0, -size * 1.3)], [], [(0, 1, 2)]); me.materials.append(mats[i % len(mats)])
+        o = bpy.data.objects.new("pennant", me); bpy.context.scene.collection.objects.link(o); o.location = p
+        sol = o.modifiers.new("s", "SOLIDIFY"); sol.thickness = 0.006
+        ph = rnd.uniform(0, 6.283); t = ta
+        while t <= tb + 0.25:
+            o.rotation_euler = (0.18 * math.sin(t * 2.1 + ph), 0, hd + 0.05 * math.sin(t * 1.3 + ph)); o.keyframe_insert("rotation_euler", frame=F(t)); t += 0.25

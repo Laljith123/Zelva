@@ -191,7 +191,12 @@ for z in (1.3, 1.75):
     for k in range(6):
         cyl("jar", (-3.28, 1.95 + k * 0.26, z + 0.11), 0.06, 0.2, M["jar"]); cyl("jarfill", (-3.28, 1.95 + k * 0.26, z + 0.07), 0.055, 0.11, M["flour"] if k % 2 else pbr(f"jam{k}", (0.4, 0.05, 0.08), 0.3))
 cyl("clock", (-3.44, 3.9, 2.1), 0.2, 0.05, M["darkwood"], rot=(0, R(90), 0)); cyl("clockface", (-3.41, 3.9, 2.1), 0.16, 0.01, M["trim"], rot=(0, R(90), 0))
-hand = box("clockhand", (-3.4, 3.9, 2.16), (0.01, 0.012, 0.12), M["black"]); box("clockhand2", (-3.4, 3.93, 2.1), (0.01, 0.08, 0.012), M["black"])
+box("clockhand2", (-3.4, 3.93, 2.1), (0.01, 0.08, 0.012), M["black"])
+hp = bpy.data.objects.new("clockpivot", None); bpy.context.scene.collection.objects.link(hp); hp.location = (-3.4, 3.9, 2.1)
+hand = box("clockhand", (0, 0, 0.06), (0.01, 0.012, 0.12), M["black"]); hand.parent = hp      # second hand that ticks once a second
+for sec in range(0, 44):
+    for tt, a in ((sec - 0.06, sec), (sec, sec + 1)):
+        if tt >= 0: hp.rotation_euler = (-a * 6.283 / 60, 0, 0); hp.keyframe_insert("rotation_euler", frame=max(1, F(tt)))
 box("krug", (0.6, 2.4, 0.004), (2.2, 1.4, 0.008), M["rug"])
 box("broom", (2.75, 4.7, 0.7), (0.03, 0.03, 1.4), M["wood"], rot=(R(8), 0, 0))
 box("coalbox", (2.6, 4.4, 0.2), (0.4, 0.35, 0.4), M["darkwood"])
@@ -405,6 +410,19 @@ for k in range(16):
     o.location = p1; o.rotation_euler = (0, 0, random.uniform(0, 6)); o.keyframe_insert("location", frame=F(4.7)); o.keyframe_insert("rotation_euler", frame=F(4.7))
     o.rotation_euler = (random.uniform(0, 6), random.uniform(0, 6), 0); o.keyframe_insert("rotation_euler", frame=F(4.27))
 sparks((-0.74, 3.42, 0.05), 4.27, n=8, spread=1.2, up=1.2, life=0.25, col=(1, 0.95, 0.85), es=8)
+
+# ------------------------------------------------------------------ life along the way: dust in the light, hens, birds, flowers, moths
+motes((-0.9, 4.1, 1.6), (0.7, 0.6, 0.6), n=30, col=(1, 0.88, 0.6), es=2.0, r=0.004, drift=0.1)        # dust in the window light
+motes((12.6, 2.0, 1.3), (1.6, 1.4, 0.9), n=40, col=(1, 0.8, 0.5), es=1.8, r=0.004, drift=0.12)        # sawdust in the shed
+motes((12.2, 2.3, 2.0), (0.3, 0.3, 0.22), n=6, col=(1, 0.93, 0.8), es=1.2, r=0.011, drift=0.22)       # moths round the lantern
+for k, (x, y, hd) in enumerate(((8.7, 2.9, 0.4), (9.6, 4.6, 2.6), (7.7, 4.3, -1.2))):
+    chicken((x, y, 0.0), hd, seed=k, col=((0.92, 0.88, 0.8), (0.55, 0.3, 0.14), (0.85, 0.82, 0.76))[k])
+birds((13.0, 9.0, 7.0), n=5, radius=5.0, spread=1.2, speed=3.0, span=0.5, seed=1)
+fm = [pbr(f"flw{k}", c, 0.6) for k, c in enumerate(((0.85, 0.15, 0.2), (0.95, 0.8, 0.2), (0.75, 0.4, 0.8), (0.95, 0.95, 0.9)))]
+for k in range(70):                                                    # flower bed along the fence
+    x = 6.6 + k * 0.17 + random.uniform(-0.05, 0.05); y = 6.25 + random.uniform(-0.12, 0.1)
+    cyl("stem", (x, y, 0.15), 0.006, 0.3, M["leaf"], v=5); sphere("bloom", (x, y, 0.3 + random.uniform(-0.04, 0.06)), random.uniform(0.03, 0.05), random.choice(fm), sub=1)
+    if k % 3 == 0: sphere("bush", (x, y + 0.08, 0.1), random.uniform(0.1, 0.16), M["leaf"], sub=1)
 
 # ------------------------------------------------------------------ characters (cards)
 CS = {"jo": 0.95, "maid": 0.9, "george": 1.0}

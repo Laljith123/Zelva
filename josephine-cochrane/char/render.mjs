@@ -5,7 +5,7 @@ import fs from 'fs';
 const args = process.argv.slice(2);
 const want = args[0] ?? 'all', step = +(args[1] ?? 2), RH = +(args[2] ?? 768), CAP = +(process.env.CARD_CAP ?? 2200);
 const { TRACKS, CROWD_SRC } = await import('./acts.mjs');
-const { build } = await import('./perf.mjs');
+const { build, FPS } = await import('./perf.mjs');
 const plans = {}; for (const n of ['A', 'B']) { try { Object.assign(plans, JSON.parse(fs.readFileSync(`/home/user/cj/char/plan_${n}.json`))); } catch {} }
 const OUT = '/home/user/cj/char/frames/', META = '/home/user/cj/char/meta.json';
 const meta = fs.existsSync(META) ? JSON.parse(fs.readFileSync(META)) : {};
@@ -23,6 +23,7 @@ function neededSize(names) {
   return Math.min(CAP, Math.max(500, Math.ceil(need / 50) * 50));
 }
 const odd = f => step === 1 || f % 2 === 1;
+const LO = +(process.env.FR_LO ?? 0), HI = +(process.env.FR_HI ?? 1e9);   // render only this frame range (keeps memory low)
 
 async function renderTrack(tr, size) {
   process.env.CARD_SIZE = String(size);
@@ -30,7 +31,7 @@ async function renderTrack(tr, size) {
   const dir = OUT + tr.name; fs.mkdirSync(dir, { recursive: true });
   const frames = build(tr); let n = 0;
   for (const [f, P] of frames) {
-    if (!odd(f)) continue;
+    if (!odd(f) || f < LO || f > HI) continue;
     fs.writeFileSync(`${dir}/c_${String(f).padStart(4, '0')}.png`, renderPNG(character(P))); n++;
   }
   console.log(tr.name, 'size', size, 'frames', n);
@@ -57,7 +58,7 @@ if (want === 'all' || want.split(',').includes('crowd')) {
   for (const [i, [v, d]] of CROWD_B.entries()) {
     const name = `crowd${String(i).padStart(2, '0')}_B`, src = OUT + `crowdsrc_${v}_${d > 0 ? 'R' : 'L'}`, dir = OUT + name;
     fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-    const shift = (i * 6) % 14 - 6, f0 = Math.round(41.8 * 30) + 1, f1 = Math.round(58.08 * 30) + 1;
+    const shift = (i * 6) % 14 - 6, f0 = Math.round(41.8 * FPS) + 1, f1 = Math.round(58.08 * FPS) + 1;
     for (let f = f0; f <= f1; f++) {
       if (!odd(f)) continue;
       let g = f + shift; if (!odd(g)) g += 1;

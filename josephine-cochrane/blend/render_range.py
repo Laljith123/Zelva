@@ -7,7 +7,8 @@ crashes in a long render, so each scene runs in its own process and is restarted
 """
 import os, subprocess, sys, time
 G = os.environ.get('CJ', '/home/user/cj'); STEP = int(os.environ.get('STEP', 1))
-SEG = [('A', 1, 1256), ('B', 1257, 1743)]          # the steam veil covers the join (41.8-42.0 s)
+FPS = int(os.environ.get('FPS', 30)); F = lambda s: round(s * FPS) + 1
+SEG = [('A', 1, F(41.84)), ('B', F(41.84) + 1, F(58.08))]          # the steam veil covers the join (41.8-42.0 s)
 WORKER = r'''
 import bpy, os, sys
 name, lo, hi = sys.argv[-3], int(sys.argv[-2]), int(sys.argv[-1]); G = os.environ.get('CJ', '/home/user/cj')

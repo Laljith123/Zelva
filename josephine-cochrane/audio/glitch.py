@@ -9,7 +9,7 @@ v = []; mag = []
 for f in fs:
     im = np.asarray(Image.open(f).convert('RGB').resize((W, H)), np.float32); v.append(im.mean(2))
     mag.append(((im[..., 0] > 190) & (im[..., 1] < 90) & (im[..., 2] > 190)).mean())
-v = np.array(v); m = v.mean((1, 2)); d = np.abs(np.diff(v, axis=0)).mean((1, 2)); t = lambda i: f'{i * ST / 30:.2f}s (frame {ST * i + 1})'
+v = np.array(v); m = v.mean((1, 2)); d = np.abs(np.diff(v, axis=0)).mean((1, 2)); t = lambda i: f'{i * ST / int(__import__('os').environ.get('FPS', 30)):.2f}s (frame {ST * i + 1})'
 print('frames', len(v), 'mean step', round(d.mean(), 2))
 for i in range(len(v)):
     if mag[i] > 0.002: print('magenta (missing texture) at', t(i), round(mag[i] * 100, 2), '%')

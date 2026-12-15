@@ -3,7 +3,7 @@
 // -> auto blinks (2 close / 1 hold / 3 open, on look changes and every few seconds, held back in fear) -> lip sync from the voices.
 import fs from 'fs';
 import { MOUTH } from './rig.mjs';
-export const FPS = 30;
+export const FPS = +(process.env.FPS ?? 30); const K = FPS / 30;
 const SPEECH = JSON.parse(fs.readFileSync('/home/user/cj/char/speech.json'));
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 const smooth = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
@@ -52,12 +52,13 @@ export function build(tr) {
   // ---- blinks: auto every 2.5..4.5 s and right after big look changes; suppressed while eyes are wide (fear, shock)
   let seed = tr.blinkSeed ?? 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const blinkAt = new Set(); for (let t = tr.t0 + 0.6 + rnd(); t < tr.t1; t += 2.5 + rnd() * 2.0) blinkAt.add(Math.round(t * FPS) + 1);
-  for (let i = 1; i < N; i++) if (Math.abs((raw[i]['face.look'] ?? 0) - (raw[i - 1]['face.look'] ?? 0)) > 0.06 && Math.abs((raw[i]['face.look'] ?? 0) - (raw[Math.max(0, i - 6)]['face.look'] ?? 0)) > 0.35) blinkAt.add(f0 + i);
+  for (let i = 1; i < N; i++) if (Math.abs((raw[i]['face.look'] ?? 0) - (raw[i - 1]['face.look'] ?? 0)) > 0.06 && Math.abs((raw[i]['face.look'] ?? 0) - (raw[Math.max(0, i - Math.round(6 * K))]['face.look'] ?? 0)) > 0.35) blinkAt.add(f0 + i);
   for (const b of tr.blinks ?? []) blinkAt.add(Math.round(b * FPS) + 1);
-  const BL = [0.55, 1, 1, 0.72, 0.38, 0.12];   // close 2, hold 1, open 3
+  const BL0 = [0.55, 1, 1, 0.72, 0.38, 0.12];   // close 2, hold 1, open 3 (at 30 fps; resampled for other rates)
+  const BL = Array.from({ length: Math.round(6 * K) }, (_, j) => { const x = j / K, a = Math.floor(x), b = Math.min(5, a + 1), u = x - a; return Math.max(BL0[a] * (1 - u) + BL0[b] * u, j === Math.round(1 * K) || j === Math.round(2 * K) ? 1 : 0); });
   const blink = new Float32Array(N); let lastB = -99;
   for (const fb of [...blinkAt].sort((a, b) => a - b)) {
-    const i0 = fb - f0; if (i0 < 0 || i0 >= N || fb - lastB < 10) continue;
+    const i0 = fb - f0; if (i0 < 0 || i0 >= N || fb - lastB < Math.round(10 * K)) continue;
     if ((raw[i0]['face.wide'] ?? 0) > 0.45 || raw[i0]['noblink']) continue;
     lastB = fb; BL.forEach((v, j) => { if (i0 + j < N) blink[i0 + j] = Math.max(blink[i0 + j], v); });
   }
@@ -69,7 +70,7 @@ export function build(tr) {
     for (const [c, v] of Object.entries(R)) setPath(P, c, v);
     // walk
     const pf = plan[f] ?? plan[String(f)]; const vc = pf ? pf[0] : 0, ws = pf ? pf[1] : 0;
-    Wv += (clamp(ws / 0.55, 0, 1) - Wv) * 0.35;
+    Wv += (clamp(ws / 0.55, 0, 1) - Wv) * (1 - Math.pow(0.65, 1 / K));
     const W = smooth(Wv);
     if (W > 0.02) {
       const v = Math.max(1, Math.abs(vc)), st = 0.6, fr = Math.max(0.95, v * st / 44);
@@ -89,7 +90,7 @@ export function build(tr) {
     sway = spr('sway', clamp(-vc / 160, -1, 1) * W + Math.sin(t * 1.3) * 0.08, 90, 9);
     P.sway = sway;
     const hx = (P.face.look ?? 0) * 8 + (P.face.hx ?? 0);
-    P.face.bunLag = clamp(spr('bun', (hx - prevHx) * 3 + (W > 0.1 ? Math.sin(2 * Math.PI * phase * 2) * 0.4 * W : 0), 140, 10), -1.5, 1.5); prevHx = hx;
+    P.face.bunLag = clamp(spr('bun', (hx - prevHx) * 3 * K + (W > 0.1 ? Math.sin(2 * Math.PI * phase * 2) * 0.4 * W : 0), 140, 10), -1.5, 1.5); prevHx = hx;
     // brows: underdamped springs (they pop and settle)
     for (const s of ['browL', 'browR']) P.face[s] = [spr(s + '0', P.face[s][0], 320, 16), spr(s + '1', P.face[s][1], 320, 16)];
     // lip sync

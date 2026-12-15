@@ -2,12 +2,13 @@
 # usage: assemble.py preview OUTFILE            odd frames only (low-res preview), 720x1280 with captions
 #        assemble.py hd OUTDIR NAME             every frame: NAME.mp4 + NAME-no-captions.mp4 (1080x1920) and -phone copies (720x1280)
 import json, subprocess, os, re, sys, glob
+FPS = int(os.environ.get('FPS', 30)); F = lambda s: round(s * FPS) + 1
 G = '/home/user/cj'; words = json.load(open(f'{G}/audio/words.json'))
 seq = f'{G}/seq'; os.makedirs(seq, exist_ok=True); [os.remove(p) for p in glob.glob(f'{seq}/*')]
 k = 0
 STEP = 2 if sys.argv[1] == 'preview' else 1
-for f in range(1, 1744, STEP):
-    sc = 'A' if f <= 1256 else 'B'; p = f'{G}/render/{sc}/f_{f:04d}.png'
+for f in range(1, F(58.08) + 1, STEP):
+    sc = 'A' if f <= F(41.84) else 'B'; p = f'{G}/render/{sc}/f_{f:04d}.png'
     if not os.path.exists(p): sys.exit(f'missing {p}')
     os.symlink(p, f'{seq}/s_{k:04d}.png'); k += 1
 MERGE = [(('Eighteen', 'eighty-six:'), '1886:'), (('eighteen', 'ninety-three'), '1893'), (('fifteen', 'hundred', 'dollars...'), '$1,500…'),
@@ -34,12 +35,12 @@ for i, (a, b, s) in enumerate(chunks):
     fs = f"if(lt(t-{a:.3f},0.08),62+150*(t-{a:.3f}),74)"
     cap.append(f"drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:textfile={p}:fontsize='{fs}':fontcolor={hl}:borderw=9:bordercolor=black:shadowx=0:shadowy=5:shadowcolor=black@0.5:x=(w-text_w)/2:y=h*0.70-text_h/2:enable='between(t,{a:.2f},{b - 0.02:.2f})'")
 def run(out, captions, phone):
-    filt = (['fps=30'] if STEP == 2 else []) + ['scale=1080:1920:flags=lanczos', 'eq=contrast=1.06:saturation=1.08', 'unsharp=5:5:0.6', 'noise=alls=2:allf=t', 'vignette=PI/5']
+    filt = ([f'fps={FPS}'] if STEP == 2 else []) + ['scale=1080:1920:flags=lanczos', 'eq=contrast=1.06:saturation=1.08', 'unsharp=5:5:0.6', 'noise=alls=2:allf=t', 'vignette=PI/5']
     if captions: filt += cap
     if phone: filt.append('scale=720:1280:flags=lanczos')
     fp = f'{G}/filt_{os.path.basename(out)}.txt'; open(fp, 'w').write(','.join(filt))
     q = ['-crf', '21', '-maxrate', '3000k', '-bufsize', '6000k', '-preset', 'slow', '-b:a', '160k'] if phone else ['-crf', '19', '-maxrate', '14M', '-bufsize', '28M', '-preset', 'medium', '-b:a', '192k']
-    cmd = ['ffmpeg', '-loglevel', 'error', '-y', '-framerate', str(30 // STEP), '-i', f'{seq}/s_%04d.png', '-i', f'{G}/audio/mix.wav', '-filter_complex_script', fp,
+    cmd = ['ffmpeg', '-loglevel', 'error', '-y', '-framerate', str(FPS / STEP), '-i', f'{seq}/s_%04d.png', '-i', f'{G}/audio/mix.wav', '-filter_complex_script', fp,
            '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', *q, '-movflags', '+faststart', '-shortest', out]
     subprocess.run(cmd, check=True); print('wrote', out, os.path.getsize(out) // 100000 / 10, 'MB')
 print(len(chunks), 'captions')

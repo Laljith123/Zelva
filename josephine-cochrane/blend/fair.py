@@ -198,6 +198,14 @@ key_vis(rib, 46.9, None)
 # medal glint on the pin
 sparks((0.38, MY - 0.4, MZ + 0.92), 47.55, n=10, spread=0.6, up=0.4, life=0.35, col=(1, 0.9, 0.5), es=25)
 
+# ------------------------------------------------------------------ more life in the hall: electric bulb strings, pennants, pigeons, confetti
+for x in (-HW * 0.85 + 1.3, HW * 0.85 - 1.3):
+    for y in range(-6, 42, 4): bulbs((x, y, 4.95), (x, y + 4, 4.95), n=8, sag=0.3, r=0.03, es=7, wire=M["darkiron"])
+for y in (6.0, 14.0, 26.0, 34.0): bulbs((-6.3, y, 6.6), (6.3, y, 6.6), n=26, sag=0.9, r=0.035, es=8, wire=M["darkiron"], lights_every=9)
+for y in (10.0, 22.0, 30.0): pennants((-6.3, y, 7.6), (6.3, y, 7.6), n=22, sag=0.8, size=0.32, mats=(M["red"], M["white"], M["blue"]), seed=int(y))
+birds((0.0, 20.0, 10.5), n=6, radius=4.5, spread=1.0, speed=2.6, span=0.38, col=(0.42, 0.42, 0.45), seed=7)     # pigeons under the glass roof
+confetti((0.6, 1.6, 4.0), (2.0, 0.8, 0.6), 47.7, T1, n=90, fall=0.5)
+
 # ------------------------------------------------------------------ characters
 c_jo = card("jo_B", path=JO_B, scale=0.95, t0=T0, t1=T1)
 c_judge = card("judge_B", path=JUDGE_B, scale=1.0, t0=T0, t1=T1)
