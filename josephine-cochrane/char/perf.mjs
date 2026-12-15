@@ -3,7 +3,7 @@
 // -> auto blinks (2 close / 1 hold / 3 open, on look changes and every few seconds, held back in fear) -> lip sync from the voices.
 import fs from 'fs';
 import { MOUTH } from './rig.mjs';
-export const FPS = +(process.env.FPS ?? 30); const K = FPS / 30;
+export const FPS = +(process.env.FPS ?? 30); const K = FPS / 30; const TURN = 0.48;   // seconds for a full 180 turn
 const SPEECH = JSON.parse(fs.readFileSync('/home/user/cj/char/speech.json'));
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 const smooth = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
@@ -46,7 +46,7 @@ export function build(tr) {
   }
   // ---- walk from the plan: speed weight, signed card speed, integrated stride phase
   const plan = tr.plan?.frames ?? {};
-  let phase = 0, Wv = 0, dirS = getPath(raw[0], 'dir') ?? -1, swayV = 0, sway = 0, bunV = 0, bun = 0, prevLook = raw[0]['face.look'] ?? 0, prevHx = 0;
+  let phase = 0, Wv = 0, dirS = getPath(raw[0], 'dir') ?? -1, turnS = { from: -(getPath(raw[0], 'dir') ?? -1), to: -(getPath(raw[0], 'dir') ?? -1), cur: -(getPath(raw[0], 'dir') ?? -1), t0: -99, d: 1 }, swayV = 0, sway = 0, bunV = 0, bun = 0, prevLook = raw[0]['face.look'] ?? 0, prevHx = 0;
   // springs for brows and secondary motion
   const springs = {}; const spr = (name, target, k = 260, damp = 20) => { const s = springs[name] ?? (springs[name] = { x: target, v: 0 }); const n = 12, dt = 1 / FPS / n; for (let j = 0; j < n; j++) { const a = k * (target - s.x) - damp * s.v; s.v += a * dt; s.x += s.v * dt; } return s.x; };
   // ---- blinks: auto every 2.5..4.5 s and right after big look changes; suppressed while eyes are wide (fear, shock)
@@ -84,8 +84,12 @@ export function build(tr) {
       P.hands.F = [P.hands.F[0] * (1 - W * (1 - carry)) + (-3 - sw) * W * (1 - carry), P.hands.F[1], P.hands.F[2] ?? 1];
     } else { dirS = R['dir'] ?? dirS; }
     if (W <= 0.02 && R['dir'] !== undefined) dirS = R['dir'];
-    // turn: squash through the middle over ~5 frames
-    const flipT = -dirS; P.flip = spr('flip', flipT, 900, 60); if (Math.abs(P.flip) < 0.12) P.flip = Math.sign(P.flip || flipT) * 0.12;
+    // turn: a real turn, not a mirror flip. flip runs -1..1 through 0 (= facing us) over TURN s, eased; the rig draws
+    // three-quarter and front views on the way and the feet step through it (P.turnP = 0..1 while turning)
+    const flipT = -dirS;
+    if (flipT !== turnS.to) { turnS = { from: turnS.cur, to: flipT, t0: t, d: TURN * Math.max(0.5, Math.abs(flipT - turnS.cur) / 2) }; }
+    { const u = clamp((t - turnS.t0) / turnS.d, 0, 1), e = u * u * (3 - 2 * u); turnS.cur = turnS.from + (turnS.to - turnS.from) * e;
+      P.flip = turnS.cur; if (u > 0 && u < 1 && Math.abs(turnS.to - turnS.from) > 1) P.turnP = u; }
     // secondary: skirt sway lags the card speed, bun lags the head
     sway = spr('sway', clamp(-vc / 160, -1, 1) * W + Math.sin(t * 1.3) * 0.08, 90, 9);
     P.sway = sway;

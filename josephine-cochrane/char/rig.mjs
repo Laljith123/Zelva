@@ -32,6 +32,22 @@ export function ik(a, b, l1, l2, s) {
   return [e, [e[0] + (b[0] - e[0]) * l2 / L, e[1] + (b[1] - e[1]) * l2 / L]];
 }
 const lerp = (a, b, k) => a + (b - a) * k;
+// ---- turning: Q = how far the character faces us (0 = profile, 1 = front). At Q = 1 every part is drawn mirror-symmetric,
+// so the left/right swap at the middle of a turn can't be seen. SY pulls a shape toward its symmetric version
+// (point i pairs with point (s - i) mod n); SH folds a one-sided shading patch away into its outer edge.
+let Q = 0;
+const SY = (pts, s) => { if (Q <= 0) return pts; const n = pts.length; s = s ?? n - 1;
+  return pts.map((p, i) => { const m = pts[((s - i) % n + n) % n]; return [lerp(p[0], (p[0] - m[0]) / 2, Q), lerp(p[1], (p[1] + m[1]) / 2, Q)]; }); };
+// right edge of a closed outline at height y (where its boundary crosses y)
+const edgeX = (poly, y) => { let m = -1e9; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length];
+  if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) m = Math.max(m, a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); else if (a[1] === y) m = Math.max(m, a[0]); } return m; };
+// fold a shading patch into the outline's right edge as the figure turns to face us (lim: a number, or the outline itself)
+const SH = (pts, lim) => { if (Q <= 0) return pts; return pts.map(p => { const e = Array.isArray(lim) ? edgeX(lim, p[1]) - 0.8 : Math.min(lim ?? 1e9, Math.max(...pts.map(q => q[0])));
+  const x = Math.min(p[0], e); return [e - (e - x) * (1 - Q), p[1]]; }); };
+const maxX = pts => Math.max(...pts.map(p => p[0]));
+// move a detail shape with the outline it sits on: each point takes the shift of the nearest outline point
+const FOLLOW = (pts, orig, sym) => Q <= 0 ? pts : pts.map(p => { let bi = 0, bd = 1e9; orig.forEach((o, i) => { const d = (o[0] - p[0]) ** 2 + (o[1] - p[1]) ** 2; if (d < bd) { bd = d; bi = i; } });
+  return [p[0] + sym[bi][0] - orig[bi][0], p[1] + sym[bi][1] - orig[bi][1]]; });
 
 // ------------------------------------------------------------------ legs / locomotion
 // Walk built on the classic keys: contact -> down (lowest, just after contact) -> passing -> up (highest, push off).
@@ -61,6 +77,13 @@ function legs(P) {
     const s = Math.sin(t * 1.1 + (P.seed ?? 0)) * (P.idle ?? 1);    // slow weight shift
     hipx = s * 1.6; F = [[-6, 0, 0], [7, 0, 0]]; hipy = HIPY - 1 + Math.sin(t * 2.3) * 0.45 - Math.abs(s) * 0.5;
   }
+  if (Q > 0) { hipx *= 1 - Q; F = F.map((f, i) => [lerp(f[0], i ? 6 : -6, Q), f[1], f[2] * (1 - Q)]); }
+  if (P.turnP !== undefined && mode !== 'walk') {   // the feet step round through the turn: back foot first, then the front one
+    const u = P.turnP, lift = (a, b) => (u > a && u < b) ? Math.sin(Math.PI * (u - a) / (b - a)) : 0;
+    const l0 = lift(0.04, 0.52), l1 = lift(0.42, 0.92);
+    F = [[F[0][0] - l0 * 2.5, F[0][1] + l0 * 6, F[0][2] - l0 * 0.3], [F[1][0] + l1 * 2.5, F[1][1] + l1 * 6, F[1][2] - l1 * 0.3]];
+    hipy -= 1.6 * Math.sin(Math.PI * u);
+  }
   hipy -= (P.crouch ?? 0) * 14;
   return { hip: [hipx, hipy], F, bob, twist, p, LT, LS };
 }
@@ -68,10 +91,11 @@ function legs(P) {
 // ------------------------------------------------------------------ character
 export function character(P) {
   const root = new THREE.Group(), g = new THREE.Group(); root.add(g);
-  root.scale.x = P.flip ?? 1;          // 1 = faces left (as drawn), -1 = faces right; values between squash the turn
+  const fl = P.flip ?? 1; Q = ease((1 - Math.abs(fl) - 0.1) / 0.8);
+  root.scale.x = Math.sign(fl) || 1;   // 1 = faces left (as drawn), -1 = faces right; in between the rig turns through three-quarter and front views
   const t = P.t, O = P.outfit, skin = 0xfbf9f4;
   const L = legs(P);
-  const lean = (P.lean ?? 0) + (P.loco === 'walk' ? 3 * (P.walkW ?? 1) : 0), la = lean * Math.PI / 180;
+  const lean = ((P.lean ?? 0) + (P.loco === 'walk' ? 3 * (P.walkW ?? 1) : 0)) * (1 - Q), la = lean * Math.PI / 180;
   const hip = [L.hip[0], L.hip[1]], sp = O.spine ?? 44;
   const breath = Math.sin(t * 2.2 + (P.seed ?? 0)) * 0.6;
   const neck = [hip[0] - Math.sin(la) * sp, hip[1] + Math.cos(la) * sp + breath * 0.5];
@@ -86,14 +110,21 @@ export function character(P) {
       limb(g, [[hx, hip[1] + 4], kneeP, foot], z, 6.4, back ? (O.trousersSh ?? 0x1c1c22) : (O.trousers ?? 0x2a2a30));
     }
     const a = f[2] || 0, ca = Math.cos(a), sa = Math.sin(a);
-    const sh = [[3, 3.3], [-8.5, 3.0], [-10.5, -0.5], [3.5, -1.1]].map(([x, y]) => [foot[0] + x * ca - y * sa, foot[1] + 1.4 + x * sa + y * ca]);
+    const sh = SY([[3, 3.3], [-8.5, 3.0], [-10.5, -0.5], [3.5, -1.1]], 1).map(([x, y]) => [x * (1 - 0.45 * Q), y]).map(([x, y]) => [foot[0] + x * ca - y * sa, foot[1] + 1.4 + x * sa + y * ca]);
     if (!skirt || f[1] < 9) fill(g, sh, shoe, skirt ? -1.5 + (back ? 0 : 0.1) : z + 0.01, 1.4);
   }
   // ---- arms: hand targets relative to the shoulders, blended upstream (no pose pops)
-  const shY = neck[1] - 6.5, shB = [neck[0] + 7 + (P.loco === 'walk' ? -L.twist * 1.5 : 0), shY], shF = [neck[0] - 6 + (P.loco === 'walk' ? L.twist * 1.5 : 0), shY];
+  const tw = (P.loco === 'walk' ? L.twist * 1.5 : 0) * (1 - Q);
+  const shY = neck[1] - 6.5, shB = [neck[0] + lerp(7, 13, Q) - tw, shY], shF = [neck[0] + lerp(-6, -13, Q) + tw, shY];
   const AL1 = 21, AL2 = 20, H = P.hands ?? { B: [4, -38, 1], F: [-3, -38, 1] };
-  const arm = (s, h) => { const [e, hh] = ik(s, [s[0] + h[0], s[1] + h[1]], AL1, AL2, h[2] ?? 1); return [s, e, hh]; };
-  const aB = arm(shB, H.B), aF = arm(shF, H.F);
+  let tB = [shB[0] + H.B[0], shB[1] + H.B[1]], tF = [shF[0] + H.F[0], shF[1] + H.F[1]];
+  if (Q > 0) { const cx = (tB[0] + tF[0]) / 2 - neck[0], ym = (tB[1] + tF[1]) / 2; tB = [tB[0] - cx * Q, lerp(tB[1], ym, Q)]; tF = [tF[0] - cx * Q, lerp(tF[1], ym, Q)]; }
+  // a plate held in both hands: facing us, the hands close in on its rim instead of spreading to the sides
+  if (Q > 0 && (P.prop === 'plate' || P.prop === 'plate_chip')) { const cx = (tB[0] + tF[0]) / 2, hw = (tF[0] - tB[0]) / 2, nh = lerp(hw, Math.sign(hw || 1) * 9, Q); tB[0] = cx - nh; tF[0] = cx + nh; }
+  // elbows: profile bend as keyed; facing us both elbows point outward; in between the elbow slides from one to the other
+  const arm = (s, tt, bend, bendFront) => { const [e1, h1] = ik(s, tt, AL1, AL2, bend); if (Q <= 0) return [s, e1, h1];
+    const [e2, h2] = ik(s, tt, AL1, AL2, bendFront); return [s, [lerp(e1[0], e2[0], Q), lerp(e1[1], e2[1], Q)], [lerp(h1[0], h2[0], Q), lerp(h1[1], h2[1], Q)]]; };
+  const aB = arm(shB, tB, H.B[2] ?? 1, 1), aF = arm(shF, tF, H.F[2] ?? 1, -1);
   const sleeve = O.sleeve ?? O.top, sleeveSh = O.sleeveSh ?? O.topSh;
   const drawArm = (a, z, col, front) => {
     if (O.puff) fill(g, circ(a[0][0] + (front ? -1 : 1), a[0][1] - 2, 6.5, 18, 1.15), col, z - 0.002, 1.4);   // puffed sleeve head
@@ -116,30 +147,33 @@ export function character(P) {
 function body(g, P, O, hip, neck, L) {
   const t = P.t, hx = hip[0], nx = neck[0], ny = neck[1], wide = O.bodyW ?? 1;
   const bx = yy => hx + (nx - hx) * (yy - hip[1]) / (ny - hip[1]);
-  const swing = P.sway ?? 0;                                 // secondary motion (lags the body, computed upstream)
+  const swing = (P.sway ?? 0) * (1 - Q);                                 // secondary motion (lags the body, computed upstream)
   if (O.type === 'dress' || O.type === 'maid') {
     const waistY = hip[1] + 14, wy = waistY, ww = 11 * wide;
     // skirt: bell to the floor, bustle at the back (+x), hem swings with a lag
     const hemL = -34 * wide + swing * 6 + (L.F[0][0] < -5 && L.F[0][1] > 0 ? -2 : 0), hemR = 30 * wide + swing * 5;
-    const bust = O.bustle ?? 1;
+    const bust = (O.bustle ?? 1) * (1 - Q);
     const sk = [[bx(wy) - ww, wy], [bx(wy) - ww - 6, wy - 22], [hx + hemL + 3, 10], [hx + hemL, 1.5], [hx - 10 + swing * 5, -0.5 + Math.abs(swing) * 0.8], [hx + 10 + swing * 4, -0.5],
       [hx + hemR, 1.5], [hx + hemR + 2 + bust * 4, 16], [bx(wy) + ww + 13 * bust, wy - 14], [bx(wy) + ww + 4 * bust, wy - 2], [bx(wy) + ww, wy]];
-    fill(g, sk, O.skirt, -0.2, 1.8);
-    fill(g, [[bx(wy) + 4, wy - 2], [bx(wy) + ww + 4 * bust, wy - 2], [bx(wy) + ww + 13 * bust, wy - 14], [hx + hemR + 2 + bust * 4, 16], [hx + hemR, 1.5], [hx + 6 + swing * 4, 0.5], [hx + 2 + swing * 3, 20]], O.skirtSh, -0.19, 0);
+    // facing us: the skirt is a plain bell, the facing-side outline mirrored (the bustle point eases in between)
+    const M = q => [-q[0], q[1]], skF = [sk[0], sk[1], sk[2], sk[3], sk[4], M(sk[4]), M(sk[3]), M(sk[2]), M(sk[1]), [-(sk[0][0] + sk[1][0]) / 2 + 1, (sk[0][1] + sk[1][1]) / 2], M(sk[0])]
+      .map(q => [q[0] - (sk[0][0] - M(sk[10])[0]) / 2 * 0, q[1]]);
+    const skS = Q > 0 ? sk.map((q, i) => [lerp(q[0], skF[i][0], Q), lerp(q[1], skF[i][1], Q)]) : sk; fill(g, skS, O.skirt, -0.2, 1.8);
+    if (Q < 0.97) fill(g, SH(FOLLOW([[bx(wy) + 4, wy - 2], [bx(wy) + ww + 4 * bust, wy - 2], [bx(wy) + ww + 13 * bust, wy - 14], [hx + hemR + 2 + bust * 4, 16], [hx + hemR, 1.5], [hx + 6 + swing * 4, 0.5], [hx + 2 + swing * 3, 20]], sk, skS), skS), O.skirtSh, -0.19, 0);
     // pleat lines that move with the hem
     for (let k = -2; k <= 2; k++) line(g, [[bx(wy) + k * 3.4, wy - 3], [hx + k * 9 + swing * 4 * (1 + k * 0.1), 6]], -0.18, 0.8, INK, false);
-    if (O.trim) line(g, [[hx + hemL + 1.5, 5], [hx - 10 + swing * 5, 3.5 + Math.abs(swing) * 0.8], [hx + 10 + swing * 4, 3.5], [hx + hemR - 0.5, 5]], -0.17, 2.2, O.trim);
-    if (O.apron) { fill(g, [[bx(wy) - ww + 1, wy - 1], [bx(wy) - ww - 7, 18], [hx - 18 + swing * 5, 9], [hx + 2 + swing * 4, 9], [bx(wy) + 5, 18], [bx(wy) + 2, wy - 1]], O.apron, -0.15, 1.4);
-      line(g, [[bx(wy) - ww - 3, 24], [hx - 14 + swing * 5, 13]], -0.14, 0.6, 0x9a958c); }
+    if (O.trim) line(g, SY([[hx + hemL + 1.5, 5], [hx - 10 + swing * 5, 3.5 + Math.abs(swing) * 0.8], [hx + 10 + swing * 4, 3.5], [hx + hemR - 0.5, 5]], 3), -0.17, 2.2, O.trim);
+    if (O.apron) { fill(g, SY([[bx(wy) - ww + 1, wy - 1], [bx(wy) - ww - 7, 18], [hx - 18 + swing * 5, 9], [hx + 2 + swing * 4, 9], [bx(wy) + 5, 18], [bx(wy) + 2, wy - 1]], 5), O.apron, -0.15, 1.4);
+      line(g, [[(bx(wy) - ww - 3) * (1 - Q), 24], [(hx - 14 + swing * 5) * (1 - Q), 13 + 11 * Q]], -0.14, 0.6, 0x9a958c); }
     // bodice
     const bod = [[nx - 8 * wide, ny + 1], [bx(ny - 9) - 12.5 * wide, ny - 9], [bx(wy + 6) - ww - 1, wy + 6], [bx(wy) - ww + 1, wy - 3], [bx(wy) + 3, wy - 6], [bx(wy) + ww, wy - 2], [bx(wy + 6) + ww + 1, wy + 6], [bx(ny - 9) + 12 * wide, ny - 9], [nx + 8 * wide, ny + 1], [nx, ny + 3]];
-    fill(g, bod, O.top, 0, 1.8);
-    fill(g, [[nx + 3, ny], [bx(ny - 9) + 11 * wide, ny - 9], [bx(wy + 6) + ww, wy + 6], [bx(wy) + ww - 1, wy - 1], [bx(wy) + 5, wy - 3], [bx(wy + 10) + 4, wy + 10]], O.topSh, 0.01, 0);
-    if (O.bib) fill(g, [[nx - 7, ny - 6], [nx + 5, ny - 6], [bx(wy) + 4, wy - 3], [bx(wy) - 8, wy - 2]], O.bib, 0.02, 1.0);
-    for (let k = 0; k < 4; k++) { const yy = ny - 8 - k * 7; fill(g, circ(bx(yy) - 2, yy, 1.1, 8), O.buttons ?? 0xd8c690, 0.03, 0.4); }
+    const bodS = SY(bod, 8); fill(g, bodS, O.top, 0, 1.8);
+    if (Q < 0.97) fill(g, SH(FOLLOW([[nx + 3, ny], [bx(ny - 9) + 11 * wide, ny - 9], [bx(wy + 6) + ww, wy + 6], [bx(wy) + ww - 1, wy - 1], [bx(wy) + 5, wy - 3], [bx(wy + 10) + 4, wy + 10]], bod, bodS), bodS), O.topSh, 0.01, 0);
+    if (O.bib) fill(g, SY([[nx - 7, ny - 6], [nx + 5, ny - 6], [bx(wy) + 4, wy - 3], [bx(wy) - 8, wy - 2]], 1), O.bib, 0.02, 1.0);
+    for (let k = 0; k < 4; k++) { const yy = ny - 8 - k * 7; fill(g, circ(bx(yy) - 2 * (1 - Q), yy, 1.1, 8), O.buttons ?? 0xd8c690, 0.03, 0.4); }
     // high collar + brooch
     fill(g, [[nx - 6, ny - 1], [nx - 6.5, ny + 6], [nx + 6.5, ny + 6], [nx + 6, ny - 1]], O.collar ?? 0xefe6d2, 0.9, 1.1, false);
-    if (O.brooch) { fill(g, circ(nx - 1, ny - 2.5, 2.2, 12), O.brooch, 0.91, 0.8); fill(g, circ(nx - 1.6, ny - 1.9, 0.7, 8), 0xfff2c8, 0.92, 0); }
+    if (O.brooch) { fill(g, circ(nx - (1 - Q), ny - 2.5, 2.2, 12), O.brooch, 0.91, 0.8); fill(g, circ(nx - 1.6 * (1 - Q), ny - 1.9, 0.7, 8), 0xfff2c8, 0.92, 0); }
     for (let k = 0; k < 5; k++) line(g, [[nx - 5 + k * 2.5, ny + 5.8], [nx - 4.6 + k * 2.5, ny + 4.2]], 0.93, 0.5, 0xb8ad94, false);
   } else {
     // coat / jacket / shirt + waistcoat
@@ -147,17 +181,20 @@ function body(g, P, O, hip, neck, L) {
     const hemY = hip[1] - (76 - hem);
     const bd = [[nx - 11 * wide, ny + 1], [bx(ny - 10) - 16 * wide, ny - 10], [bx(hip[1] + 12) - 17 * wide, hip[1] + 12], [hx - 19 * wide + sway, hemY + 1],
       [hx - 4 + sway * 0.8, hemY - 1.5], [hx + 12 * wide + sway * 0.6, hemY], [hx + 18 * wide + sway * 0.6, hemY + 2], [bx(hip[1] + 12) + 16 * wide, hip[1] + 12], [bx(ny - 10) + 15 * wide, ny - 10], [nx + 11 * wide, ny + 1], [nx, ny + 3]];
-    fill(g, bd, O.top, 0, 1.8);
-    fill(g, [[nx + 4, ny], [bx(ny - 10) + 14 * wide, ny - 10], [bx(hip[1] + 12) + 15 * wide, hip[1] + 12], [hx + 17 * wide + sway * 0.6, hemY + 3], [hx + 8 + sway * 0.6, hemY + 1.5], [bx(hip[1] + 20) + 6, hip[1] + 20]], O.topSh, 0.02, 0);
-    if (O.vest) fill(g, [[nx - 6, ny - 3], [bx(ny - 10) - 12 * wide, ny - 10], [bx(hip[1] + 8) - 13 * wide, hip[1] + 6], [bx(hip[1] + 8) + 2, hip[1] + 3], [bx(hip[1] + 8) + 12 * wide, hip[1] + 6], [bx(ny - 10) + 11 * wide, ny - 10], [nx + 6, ny - 3]], O.vest, 0.03, 1.4);
+    const bdS = SY(bd, 9); fill(g, bdS, O.top, 0, 1.8);
+    if (Q < 0.97) fill(g, SH(FOLLOW([[nx + 4, ny], [bx(ny - 10) + 14 * wide, ny - 10], [bx(hip[1] + 12) + 15 * wide, hip[1] + 12], [hx + 17 * wide + sway * 0.6, hemY + 3], [hx + 8 + sway * 0.6, hemY + 1.5], [bx(hip[1] + 20) + 6, hip[1] + 20]], bd, bdS), bdS), O.topSh, 0.02, 0);
+    if (O.vest) fill(g, SY([[nx - 6, ny - 3], [bx(ny - 10) - 12 * wide, ny - 10], [bx(hip[1] + 8) - 13 * wide, hip[1] + 6], [bx(hip[1] + 8) + 2, hip[1] + 3], [bx(hip[1] + 8) + 12 * wide, hip[1] + 6], [bx(ny - 10) + 11 * wide, ny - 10], [nx + 6, ny - 3]], 6), O.vest, 0.03, 1.4);
     if (O.suspenders) for (const s of [-6, 5]) line(g, [[nx + s, ny - 1], [bx(hip[1] + 10) + s * 1.2, hip[1] + 8]], 0.04, 1.8, O.suspenders, false);
-    if (O.double) for (let k = 0; k < 3; k++) for (const s of [-5, 3]) { const yy = ny - 12 - k * 9; fill(g, circ(bx(yy) + s, yy, 1.3, 10), O.buttons ?? 0xdedad0, 0.05, 0.5); }
-    else for (let k = 0; k < 3; k++) { const yy = ny - 12 - k * 10; fill(g, circ(bx(yy) + 1.5, yy, 1.3, 10), O.buttons ?? 0x3a2c20, 0.05, 0.4); }
+    if (O.double) for (let k = 0; k < 3; k++) for (const s of [-5, 3]) { const yy = ny - 12 - k * 9; fill(g, circ(bx(yy) + lerp(s, s < 0 ? -4 : 4, Q), yy, 1.3, 10), O.buttons ?? 0xdedad0, 0.05, 0.5); }
+    else for (let k = 0; k < 3; k++) { const yy = ny - 12 - k * 10; fill(g, circ(bx(yy) + 1.5 * (1 - Q), yy, 1.3, 10), O.buttons ?? 0x3a2c20, 0.05, 0.4); }
     let sd = P.seed ?? 29; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 22; i++) { const yy = hemY + 4 + rnd() * (ny - hemY - 8); const x = bx(yy) - 13 * wide + rnd() * 26 * wide; line(g, [[x, yy], [x + 0.6, yy - 1.8]], 0.06, 0.45, 0x000000, false); }
+    let px = 0, py = 0;
+    for (let i = 0; i < 22; i++) { let yy = hemY + 4 + rnd() * (ny - hemY - 8); let x = bx(yy) - 13 * wide + rnd() * 26 * wide, sl = 0.6;
+      if (i % 2) { x = lerp(x, -px, Q); yy = lerp(yy, py, Q); sl = lerp(0.6, -0.6, Q); } else { px = x; py = yy; }
+      line(g, [[x, yy], [x + sl, yy - 1.8]], 0.06, 0.45, 0x000000, false); }
     fill(g, [[nx - 8, ny + 1], [nx, ny - 6], [nx + 8, ny + 1], [nx, ny + 3]], O.collar ?? 0xe9e3d3, 0.07, 1.0);
     if (O.tie) fill(g, [[nx - 1.6, ny - 2], [nx + 1.6, ny - 2], [bx(ny - 15) + 2.2, ny - 15], [bx(ny - 18), ny - 18], [bx(ny - 15) - 2.2, ny - 15]], O.tie, 0.08, 0.8);
-    if (O.scarf) fill(g, [[nx - 7, ny + 1], [nx + 7, ny + 1], [nx + 5, ny - 4], [nx - 6, ny - 4]], O.scarf, 0.09, 0.9, false);
+    if (O.scarf) fill(g, SY([[nx - 7, ny + 1], [nx + 7, ny + 1], [nx + 5, ny - 4], [nx - 6, ny - 4]], 1), O.scarf, 0.09, 0.9, false);
   }
 }
 
@@ -194,25 +231,37 @@ const MOUTH = { REST: [0, 0, 0], MBP: [0, 0, 0], A: [1, 0.2, 1], E: [0.62, 0.85,
   SH: [0.38, -0.35, 1], R: [0.36, -0.5, 0], FV: [0.18, 0.3, 1] };
 export { MOUTH };
 function head(g, P, neck) {
-  const t = P.t, O = P.outfit, R = O.headR ?? 23, skin = 0xfbf9f4, skinSh = 0xe1dfe9, F = P.face;
-  const turn = clamp(F.look, -1, 1), sq = F.sq ?? 0;
+  const t = P.t, O = P.outfit, R = O.headR ?? 23, skin = 0xfbf9f4, skinSh = 0xe1dfe9, F = { ...P.face };
+  if (Q > 0) {   // facing us: centre the face and even out anything one-sided so the turn's left/right swap is invisible
+    for (const k of ['tilt', 'hx', 'gx', 'smirk', 'nodX', 'bunLag']) F[k] = (F[k] ?? 0) * (1 - Q);
+    for (const [a, b] of [['lidL', 'lidR'], ['lidBL', 'lidBR']]) { const m = ((F[a] ?? 0) + (F[b] ?? 0)) / 2; F[a] = lerp(F[a] ?? 0, m, Q); F[b] = lerp(F[b] ?? 0, m, Q); }
+    const bl = F.browL ?? [0, 0], br = F.browR ?? [0, 0], mh = (bl[0] + br[0]) / 2, ma = (bl[1] - br[1]) / 2;
+    F.browL = [lerp(bl[0], mh, Q), lerp(bl[1], ma, Q)]; F.browR = [lerp(br[0], mh, Q), lerp(br[1], -ma, Q)];
+  }
+  const turn = clamp(F.look, -1, 1) * (1 - Q), sq = F.sq ?? 0;
   limb(g, [[neck[0], neck[1] - 2], [neck[0] - 0.5, neck[1] + 7]], -0.1, 3.4, skin);
   const H = new THREE.Group(); H.position.set(neck[0] - 1 + (F.hx ?? 0), neck[1] + 4 + (F.hy ?? 0), 1.0); H.rotation.z = -(F.tilt ?? 0); H.scale.set(1 - sq * 0.1, 1 + sq * 0.12, 1); g.add(H);
   const hy = R - 1, fx = turn * 8.5 + (F.nodX ?? 0), fy = (F.nod ?? 0);   // nod: features slide down a little (head pitch)
   // hair behind the head (bun, long back hair)
   const hair = O.hair;
-  if (hair === 'bun') { const bl = F.bunLag ?? 0; fill(H, circ(R * 0.62 - turn * 6 + bl * 2.5, hy + R * 0.78 + bl * 0.6, 8.5, 28), O.hairCol, -0.05, 2.2); line(H, circ(R * 0.62 - turn * 6 + bl * 2.5, hy + R * 0.78 + bl * 0.6, 5, 20).concat([[R * 0.62 - turn * 6 + bl * 2.5 + 5, hy + R * 0.78 + bl * 0.6]]), -0.04, 0.6, 0x000000, false); }
+  if (hair === 'bun') { const bl = F.bunLag ?? 0, bxx = (R * 0.62 - turn * 6) * (1 - Q); fill(H, circ(bxx + bl * 2.5, hy + R * 0.78 + bl * 0.6, 8.5, 28), O.hairCol, -0.05, 2.2); line(H, circ(bxx + bl * 2.5, hy + R * 0.78 + bl * 0.6, 5, 20).concat([[bxx + bl * 2.5 + 5, hy + R * 0.78 + bl * 0.6]]), -0.04, 0.6, 0x000000, false); }
   fill(H, circ(0, hy, R, 72), skin, 0, 3.4, false);
-  fill(H, [[R * 0.25, hy - R * 0.96], [R * 0.86, hy - R * 0.5], [R * 0.98, hy + R * 0.05], [R * 0.8, hy + R * 0.55], [R * 0.72, hy + R * 0.05], [R * 0.5, hy - R * 0.6]], skinSh, 0.01, 0, true);
+  if (Q < 0.97) fill(H, SH([[R * 0.25, hy - R * 0.96], [R * 0.86, hy - R * 0.5], [R * 0.98, hy + R * 0.05], [R * 0.8, hy + R * 0.55], [R * 0.72, hy + R * 0.05], [R * 0.5, hy - R * 0.6]]), skinSh, 0.01, 0, true);
   if (turn < -0.25) fill(H, circ(R - 2 + fx * 0.2, hy - 1, 3.6, 16, 1.2), skin, -0.05, 1.2);
   // hair on top of the head
   if (hair === 'bun' || hair === 'maid') {
     const p = turn * 5;
-    fill(H, [[-R * 0.98, hy + 2], [-R * 0.9, hy + R * 0.55], [-R * 0.4, hy + R * 0.97], [R * 0.2, hy + R * 1.03], [R * 0.75, hy + R * 0.72], [R * 0.99, hy + 2], [R * 0.85, hy + 4], [R * 0.55, hy + R * 0.42], [p + 4, hy + R * 0.62], [p - 2, hy + R * 0.5], [-R * 0.5, hy + R * 0.42], [-R * 0.85, hy + 5]], O.hairCol, 0.05, 2.0);
-    for (let k = 0; k < 5; k++) line(H, [[p - 2 - k * 4, hy + R * 0.86 - k * 1.2], [-R * 0.6 - k * 0.8, hy + R * 0.3 - k * 2.4]], 0.06, 0.6, 0x000000);
-    for (let k = 0; k < 4; k++) line(H, [[p + 3 + k * 4, hy + R * 0.86 - k * 1.5], [R * 0.6 + k * 1.2, hy + R * 0.32 - k * 2.6]], 0.06, 0.6, 0x000000);
+    fill(H, SY([[-R * 0.98, hy + 2], [-R * 0.9, hy + R * 0.55], [-R * 0.4, hy + R * 0.97], [R * 0.2, hy + R * 1.03], [R * 0.75, hy + R * 0.72], [R * 0.99, hy + 2], [R * 0.85, hy + 4], [R * 0.55, hy + R * 0.42], [p + 4, hy + R * 0.62], [p - 2, hy + R * 0.5], [-R * 0.5, hy + R * 0.42], [-R * 0.85, hy + 5]], 5), O.hairCol, 0.05, 2.0);
+    const mir = q => q.map(([x, y]) => [-x, y]);
+    for (let k = 0; k < 5; k++) {   // hair strands; facing us they part evenly from the middle
+      let Ls = [[p - 2 - k * 4, hy + R * 0.86 - k * 1.2], [-R * 0.6 - k * 0.8, hy + R * 0.3 - k * 2.4]];
+      if (k === 4) { if (Q < 0.95) line(H, Ls.map(([x, y]) => [lerp(x, -R * 0.5, Q), y]), 0.06, 0.6, 0x000000); continue; }
+      let Rs = [[p + 3 + k * 4, hy + R * 0.86 - k * 1.5], [R * 0.6 + k * 1.2, hy + R * 0.32 - k * 2.6]];
+      if (Q > 0) { const avg = Ls.map((q, j) => [(q[0] - Rs[j][0]) / 2, (q[1] + Rs[j][1]) / 2]); Ls = Ls.map((q, j) => [lerp(q[0], avg[j][0], Q), lerp(q[1], avg[j][1], Q)]); Rs = Rs.map((q, j) => [lerp(q[0], -avg[j][0], Q), lerp(q[1], avg[j][1], Q)]); }
+      line(H, Ls, 0.06, 0.6, 0x000000); line(H, Rs, 0.06, 0.6, 0x000000);
+    }
   }
-  if (hair === 'short') fill(H, [[-R * 0.96, hy + 5], [-R * 0.75, hy + R * 0.72], [0, hy + R * 1.04], [R * 0.75, hy + R * 0.72], [R * 0.97, hy + 6], [R * 0.6, hy + R * 0.5], [turn * 5, hy + R * 0.66], [-R * 0.6, hy + R * 0.45]], O.hairCol, 0.05, 1.8);
+  if (hair === 'short') fill(H, SY([[-R * 0.96, hy + 5], [-R * 0.75, hy + R * 0.72], [0, hy + R * 1.04], [R * 0.75, hy + R * 0.72], [R * 0.97, hy + 6], [R * 0.6, hy + R * 0.5], [turn * 5, hy + R * 0.66], [-R * 0.6, hy + R * 0.45]], 4), O.hairCol, 0.05, 1.8);
   // ---------- eyes: socket fixed, dot (pupil) moves with the gaze, lids cover from above/below
   const wide = F.wide ?? 0, eyeY = hy + 2 + wide * 0.5 - fy;
   const socket = [-7.5, 7.5].map(sx => sx * (1 - Math.abs(turn) * 0.28) + fx);
@@ -269,8 +318,8 @@ function head(g, P, neck) {
   if ((F.blush ?? 0) > 0.05) for (const s of socket) fill(H, circ(s - 1 + (s > fx ? 2 : -2), eyeY - 6, 3.2, 14, 0.55), 0xf2b8b0, 0.29, 0);
   // hats
   const hc = O.hatColor ?? 0x3a2a1e;
-  if (O.hat === 'maid') { fill(H, [[-R * 0.75, hy + R * 0.62], [-R * 0.45, hy + R * 1.02], [R * 0.15, hy + R * 1.1], [R * 0.6, hy + R * 0.92], [R * 0.82, hy + R * 0.6], [0, hy + R * 0.7]], 0xffffff, 0.5, 1.4);
-    for (let k = 0; k < 7; k++) fill(H, circ(-R * 0.7 + k * R * 0.25, hy + R * 0.66 + Math.sin(k) * 0.6, 2.0, 8), 0xffffff, 0.51, 0.7); }
+  if (O.hat === 'maid') { fill(H, SY([[-R * 0.75, hy + R * 0.62], [-R * 0.45, hy + R * 1.02], [R * 0.15, hy + R * 1.1], [R * 0.6, hy + R * 0.92], [R * 0.82, hy + R * 0.6], [0, hy + R * 0.7]], 4), 0xffffff, 0.5, 1.4);
+    for (let k = 0; k < 7; k++) fill(H, circ(-R * (0.7 + 0.05 * Q) + k * R * 0.25, hy + R * 0.66 + Math.sin(k) * 0.6 * (1 - Q), 2.0, 8), 0xffffff, 0.51, 0.7); }
   if (O.hat === 'cap') { fill(H, [[-R - 1, hy + 7], [-R + 2, hy + 16], [-6, hy + 23.5], [9, hy + 22.5], [R + 1, hy + 13], [R - 1, hy + 7], [0, hy + 9]], hc, 0.5, 1.6); fill(H, [[-R - 4 + fx, hy + 8.5], [-R - 3 + fx, hy + 6.2], [fx * 0.5 + 6, hy + 6.5], [fx * 0.5 + 7, hy + 9.5]], 0x241810, 0.52, 1.2, false); }
   if (O.hat === 'toque') { fill(H, [[-R * 0.8, hy + R * 0.7], [-R * 1.0, hy + R * 1.6], [-R * 0.5, hy + R * 2.0], [0, hy + R * 1.8], [R * 0.5, hy + R * 2.05], [R * 1.0, hy + R * 1.6], [R * 0.8, hy + R * 0.7]], 0xffffff, 0.5, 1.8); line(H, [[-R * 0.8, hy + R * 0.85], [R * 0.8, hy + R * 0.85]], 0.51, 1.0, 0xb0aaa0); }
   if (O.hat === 'bowler') { fill(H, [[-R - 6, hy + 10], [R + 6, hy + 10], [R + 5, hy + 14], [-R - 5, hy + 14]], hc, 0.52, 1.4, false); fill(H, [[-16, hy + 12], [-15, hy + 25], [-6, hy + 31], [6, hy + 31], [15, hy + 25], [16, hy + 12]], hc, 0.5, 1.6); }

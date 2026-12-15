@@ -121,7 +121,8 @@ TRACKS.push({ name: 'jo_B', outfit: CAST.jo, t0: 41.8, t1: 58.08, speaker: 'jo',
     [45.8, mix(f('proud', { look: -0.35, gy: 0.1, smile: 0.5 }), H([-6, -24, 1], [-10, -24, 1])), 0.4],
     [47.55, mix(f('joy', { look: -0.2, gy: 0.1 }), H([-3, 20, 1], [-10, 20, 1])), 0.18],                              // the ribbon: hands to cheeks
     [48.6, mix(f('delight', { look: -0.45 }), H([-6, -24, 1], [-10, -24, 1])), 0.4],
-    [50.7, mix(f('proud', { look: -0.15 }), H([4, -38, 1], [-3, -38, 1]), { carry: 0, dir: -1 }), 0.4],               // steps out toward us
+    [50.7, mix(f('proud', { look: -0.15 }), H([4, -38, 1], [-3, -38, 1]), { carry: 0 }), 0.4],               // steps out toward us
+    [51.72, { dir: -1 }, 0],                                                                                          // then turns to face the room
     [52.0, mix(f('proud', { look: -0.05, gy: -0.3 }), H([-10, -16, 1], [-20, -14, 1]), { prop: 'plate_chip', carry: 1 }), 0.35],   // the chipped plate
     [53.6, mix(f('sad', { look: 0.0, gy: -0.5, smile: 0.2, lidL: 0.3, lidR: 0.3 })), 0.6],
     [54.4, mix(f('proud', { look: 0.0, gy: -0.3 }), H([-6, -4, 1], [-16, -2, 1])), 0.4],                             // lifts it: "one chipped plate"

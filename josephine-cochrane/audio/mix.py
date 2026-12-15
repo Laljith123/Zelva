@@ -150,6 +150,19 @@ waltz(49.9, 55.9, 138, [F_, Bb, C7, F_], 0.26, [(0, 72, 2), (2, 74, 1), (3, 76, 
 piano(65, 56.9, 1.4, 0.35); piano(69, 56.9, 1.4, 0.3)
 brass(57.25, 0.85, [53, 57, 60, 65], 0.55); timp(57.25, 0.5, 41); piano(77, 57.25, 0.85, 0.4)
 
+# continuous soft pad under everything, so music never drops out between the score's moments (kept low: narration comes first)
+def pad(t0, t1, chords, g=0.16, step=2.0):
+    t = t0; i = 0
+    while t < t1 - 0.2:
+        e = t1 if t1 - (t + step) < 0.8 else t + step; d = min(t1, e + 0.35) - t
+        strings(t, t + d, [m + 12 for m in chords[i % len(chords)]], g, 900, min(0.45, d * 0.35), min(0.55, d * 0.35)); t = e; i += 1
+pad(0.0, 4.2, [F_, Bb, F_, C7])
+pad(4.7, 9.15, [Dm, Bb, Gm, C7], 0.13)
+pad(9.15, 13.6, [Dm, Gm, C7, F_], 0.13)
+pad(23.8, 31.1, [F_, Bb], 0.12)
+pad(41.9, 49.9, [F_, Bb, C7, F_], 0.15)
+pad(49.9, 57.3, [F_, Bb, C7, F_], 0.15)
+
 # ---------------- sound effects
 def scrub(t0, t1, g=0.08):
     for tt in np.arange(t0, t1, 0.32): tk = tk_(0.25); put(sfx, tt, hpf(lpf(noise(0.25), 3500), 600) * np.sin(np.linspace(0, np.pi, len(tk))), g, -0.3)
@@ -203,8 +216,10 @@ WALKS = [(3.4, 4.55, 0.10), (4.75, 5.9, 0.10), (9.2, 11.6, 0.10), (13.45, 18.3, 
 for a_, b_, g_ in WALKS:
     for tt in np.arange(a_ + 0.15, b_ - 0.05, 0.5): step(tt, g_, rng.uniform(-0.2, 0.2))
 
-# ---------------- bed out (music + sfx); the voices are mixed on top with ffmpeg in voices.py
-bed = mus * 0.8 + sfx
-bed = bed / max(1e-9, np.abs(bed).max()) * 0.8
+# ---------------- stems out (music, sound effects); voices.py mixes them under the voices with ffmpeg
+pk = max(1e-9, np.abs(mus).max(), np.abs(sfx).max())
+sf.write('/home/user/cj/audio/music.wav', (mus / pk * 0.8).astype(np.float32), SR)
+sf.write('/home/user/cj/audio/sfx.wav', (sfx / pk * 0.8).astype(np.float32), SR)
+bed = mus * 0.8 + sfx; bed = bed / max(1e-9, np.abs(bed).max()) * 0.8
 sf.write('/home/user/cj/audio/bed.wav', bed.astype(np.float32), SR)
-print('bed written', round(len(bed) / SR, 2), 's')
+print('music + sfx stems written', round(len(bed) / SR, 2), 's')
