@@ -1,0 +1,146 @@
+{
+ "n1": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "The man who invented movies... boarded this train.",
+  "dur": 3.412,
+  "sr": 24000,
+  "ph": "\u00f0\u0259 m\u02c8\u00e6n h\u02ccu\u02d0 \u026anv\u02c8\u025bnt\u1d7bd m\u02c8u\u02d0v\u026az... b\u02c8\u0254\u02d0\u0279d\u1d7bd \u00f0\u026as t\u0279\u02c8e\u026an.",
+  "src": "cartesia"
+ },
+ "n2": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "He never got off.",
+  "dur": 0.871,
+  "sr": 24000,
+  "ph": "hi\u02d0 n\u02c8\u025bv\u025a \u0261\u0251\u02d0t \u02c8\u0254f.",
+  "src": "cartesia"
+ },
+ "n3": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "Two years earlier, in a garden in Leeds, he cranked a camera he built himself.",
+  "dur": 4.705,
+  "sr": 24000,
+  "ph": "t\u02c8u\u02d0 j\u02c8\u026a\u0279z \u02c8\u025c\u02d0l\u026a\u025a, \u026an \u0250 \u0261\u02c8\u0251\u02d0\u0279d\u0259n \u026an l\u02c8i\u02d0dz, hi\u02d0 k\u0279\u02c8\u00e6\u014bkt \u0250 k\u02c8\u00e6m\u0279\u0259 hi\u02d0 b\u02c8\u026alt h\u026ams\u02c8\u025blf.",
+  "src": "cartesia"
+ },
+ "l1": {
+  "spk": "louis",
+  "voice": "bm_george",
+  "text": "Keep walking! Don't look at the camera!",
+  "dur": 1.952,
+  "sr": 24000,
+  "ph": "k\u02c8i\u02d0p w\u02c8\u0254\u02d0k\u026a\u014b! d\u02c8o\u028ant l\u02c8\u028ak \u00e6t \u00f0\u0259 k\u02c8\u00e6m\u0279\u0259!",
+  "src": "cartesia"
+ },
+ "n4": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "Two seconds of his family, walking in circles. The oldest surviving film in the world.",
+  "dur": 5.426,
+  "sr": 24000,
+  "ph": "t\u02c8u\u02d0 s\u02c8\u025bk\u0259ndz \u028cv h\u026az f\u02c8\u00e6m\u026ali, w\u02c8\u0254\u02d0k\u026a\u014b \u026an s\u02c8\u025c\u02d0k\u0259lz. \u00f0\u026a \u02c8o\u028ald\u026ast s\u025av\u02c8a\u026av\u026a\u014b f\u02c8\u026alm \u026an\u00f0\u0259 w\u02c8\u025c\u02d0ld.",
+  "src": "cartesia"
+ },
+ "n5": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "He packed his camera for New York, to show the world.",
+  "dur": 2.975,
+  "sr": 24000,
+  "ph": "hi\u02d0 p\u02c8\u00e6kt h\u026az k\u02c8\u00e6m\u0279\u0259 f\u0254\u02d0\u0279 n\u02c8u\u02d0 j\u02c8\u0254\u02d0\u0279k, t\u0259 \u0283\u02c8o\u028a \u00f0\u0259 w\u02c8\u025c\u02d0ld.",
+  "src": "cartesia"
+ },
+ "l2": {
+  "spk": "louis",
+  "voice": "bm_george",
+  "text": "Next stop, Paris. Then America.",
+  "dur": 2.898,
+  "sr": 24000,
+  "ph": "n\u02c8\u025bkst st\u02c8\u0251\u02d0p, p\u02c8\u00e6\u0279\u026as. \u00f0\u02c8\u025bn \u0250m\u02c8\u025b\u0279\u026ak\u0259.",
+  "src": "cartesia"
+ },
+ "n6": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "But when the train pulled into Paris...",
+  "dur": 2.194,
+  "sr": 24000,
+  "ph": "b\u02cc\u028ct w\u025bn \u00f0\u0259 t\u0279\u02c8e\u026an p\u02c8\u028ald \u02cc\u026ant\u028a p\u02c8\u00e6\u0279\u026as...",
+  "src": "cartesia"
+ },
+ "p1": {
+  "spk": "porter",
+  "voice": "bm_lewis",
+  "text": "Monsieur? Monsieur Le Prince?",
+  "dur": 1.886,
+  "sr": 24000,
+  "ph": "m\u0259sj\u02c8\u025c\u02d0? m\u0259sj\u02c8\u025c\u02d0 l\u0259 p\u0279\u02c8\u026ans?",
+  "src": "cartesia"
+ },
+ "n7": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "His seat was empty. No body. No luggage. Never found.",
+  "dur": 4.149,
+  "sr": 24000,
+  "ph": "h\u026az s\u02c8i\u02d0t w\u028cz \u02c8\u025bmpti. n\u02c8o\u028a b\u02c8\u0251\u02d0di. n\u02c8o\u028a l\u02c8\u028c\u0261\u026ad\u0292. n\u02c8\u025bv\u025a f\u02c8a\u028and.",
+  "src": "cartesia"
+ },
+ "n8": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "The next year, Thomas Edison showed off his own moving pictures.",
+  "dur": 3.756,
+  "sr": 24000,
+  "ph": "\u00f0\u0259 n\u02c8\u025bkst j\u02c8\u026a\u0279, t\u02c8\u0251\u02d0m\u0259s \u02c8\u025bd\u026as\u0259n \u0283\u02c8o\u028ad \u02c8\u0254f h\u026az \u02c8o\u028an m\u02c8u\u02d0v\u026a\u014b p\u02c8\u026akt\u0283\u025az.",
+  "src": "cartesia"
+ },
+ "n9": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "And the world gave him the credit.",
+  "dur": 1.741,
+  "sr": 24000,
+  "ph": "\u00e6nd \u00f0\u0259 w\u02c8\u025c\u02d0ld \u0261\u02c8e\u026av h\u02cc\u026am \u00f0\u0259 k\u0279\u02c8\u025bd\u026at.",
+  "src": "cartesia"
+ },
+ "n10": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "Le Prince's son fought to prove his father was first.",
+  "dur": 3.258,
+  "sr": 24000,
+  "ph": "l\u0259 p\u0279\u02c8\u026ans\u1d7bz s\u02c8\u028cn f\u02c8\u0254\u02d0t t\u0259 p\u0279\u02c8u\u02d0v h\u026az f\u02c8\u0251\u02d0\u00f0\u025a w\u028cz f\u02c8\u025c\u02d0st.",
+  "src": "cartesia"
+ },
+ "a1": {
+  "spk": "adolphe",
+  "voice": "am_eric",
+  "text": "My father filmed it first. Two years before Edison!",
+  "dur": 3.223,
+  "sr": 24000,
+  "ph": "ma\u026a f\u02c8\u0251\u02d0\u00f0\u025a f\u02c8\u026almd \u026at f\u02c8\u025c\u02d0st. t\u02c8u\u02d0 j\u02c8\u026a\u0279z b\u1d7bf\u02cc\u0254\u02d0\u0279 \u02c8\u025bd\u026as\u0259n!",
+  "src": "cartesia"
+ },
+ "n11": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "A few years later... the son was found shot dead.",
+  "dur": 3.389,
+  "sr": 24000,
+  "ph": "\u0250 fj\u02c8u\u02d0 j\u02c8\u026a\u0279z l\u02c8e\u026a\u027e\u025a... \u00f0\u0259 s\u02c8\u028cn w\u028cz f\u02c8a\u028and \u0283\u02c8\u0251\u02d0t d\u02c8\u025bd.",
+  "src": "cartesia"
+ },
+ "n12": {
+  "spk": "nar",
+  "voice": "am_michael",
+  "text": "So what really happened... on that train?",
+  "dur": 2.612,
+  "sr": 24000,
+  "ph": "s\u02cco\u028a w\u028ct \u0279\u02c8i\u0259li h\u02c8\u00e6p\u0259nd... \u02cc\u0254n \u00f0\u00e6t t\u0279\u02c8e\u026an?",
+  "src": "cartesia"
+ }
+}
