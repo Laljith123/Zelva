@@ -40,7 +40,7 @@ def run(out, captions, phone):
     if phone: filt.append('scale=720:1280:flags=lanczos')
     fp = f'{G}/filt_{os.path.basename(out)}.txt'; open(fp, 'w').write(','.join(filt))
     q = ['-crf', '21', '-maxrate', '3000k', '-bufsize', '6000k', '-preset', 'slow', '-b:a', '160k'] if phone else ['-crf', '19', '-maxrate', '14M', '-bufsize', '28M', '-preset', 'medium', '-b:a', '192k']
-    cmd = ['ffmpeg', '-loglevel', 'error', '-y', '-framerate', str(FPS / STEP), '-i', f'{seq}/s_%04d.png', '-i', f'{G}/audio/mix.wav', '-filter_complex_script', fp,
+    cmd = ['ffmpeg', '-loglevel', 'error', '-y', '-framerate', str(FPS / STEP), '-i', f'{seq}/s_%04d.png', '-i', f'{G}/audio/mix.wav', '-filter_complex', ','.join(filt),
            '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', *q, '-movflags', '+faststart', '-shortest', out]
     subprocess.run(cmd, check=True); print('wrote', out, os.path.getsize(out) // 100000 / 10, 'MB')
 print(len(chunks), 'captions')

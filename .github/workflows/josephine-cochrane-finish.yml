@@ -1,0 +1,83 @@
+name: Josephine Cochrane finish from rendered frames
+
+# Finishes the Josephine Cochrane short from the frames an earlier "Josephine Cochrane full HD render and release"
+# run already rendered, so a failure in the last step doesn't mean rendering all 2905 frames again (about 4 hours).
+# It mixes the audio, adds captions, makes the MP4s, checks every frame for glitches and publishes the release.
+# Needs the render run's frames, which GitHub keeps for 3 days. Runs only when you press "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Number of the render run whose frames to use (in its page address, after /runs/)
+        default: '49629104127'
+      tag:
+        description: Release tag to publish (an existing release with this tag gets its files replaced)
+        default: josephine-cochrane-v3-hd
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  JC: josephine-cochrane
+  FPS: '50'
+  PY_DEPS: numpy soundfile pillow
+
+jobs:
+  finish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-dejavu-core zip
+          pip install -q $PY_DEPS
+      - run: bash $JC/ci/setup_paths.sh
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'frames-*'
+          path: /home/user/cj/render
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Check every frame arrived
+        run: |
+          n=$(find /home/user/cj/render -name 'f_*.png' | wc -l); echo "$n frames"
+          [ "$n" -ge 2905 ] || { echo "Only $n of 2905 frames: the render run's files may have expired (they last 3 days)."; exit 1; }
+      - name: Mix music, sound effects and voices
+        run: |
+          python3 /home/user/cj/audio/mix.py
+          python3 /home/user/cj/audio/voices.py
+          python3 /home/user/cj/audio/words.py > /dev/null
+      - name: Make the captions and the MP4s
+        run: python3 /home/user/cj/audio/assemble.py hd /tmp/out josephine-cochrane-60s-hd
+      - name: Glitch check (every frame)
+        run: python3 /home/user/cj/audio/glitch.py | tee /tmp/glitch.txt
+      - name: Contact sheet
+        run: |
+          ffmpeg -v error -y -i /tmp/out/josephine-cochrane-60s-hd-no-captions.mp4 -vf "fps=1,scale=180:320,tile=10x6" -frames:v 1 /tmp/out/contact-sheet.jpg
+          ls -la /tmp/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          retention-days: 7
+          path: /tmp/out/*
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          {
+            echo "Josephine Cochrane and the dishwasher: full HD 1080x1920, 58 s, 50 fps, one take, Cartesia voices with lip-sync, soft music kept low under the narration, characters turn through three-quarter and front views. Frames rendered in Blender by run ${{ inputs.run_id }}, finished by run ${{ github.run_number }}."
+            echo; echo "Files: with captions, without captions, 720x1280 phone copies of both, and a contact sheet."
+            echo; echo "## Glitch check"; echo '```'; cat /tmp/glitch.txt; echo '```'
+          } > /tmp/notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" /tmp/out/* --clobber
+          else
+            gh release create "$TAG" /tmp/out/* --title "Josephine Cochrane short (full HD)" --notes-file /tmp/notes.md --target "$GITHUB_SHA"
+          fi
+          gh release view "$TAG" --json url --jq .url
