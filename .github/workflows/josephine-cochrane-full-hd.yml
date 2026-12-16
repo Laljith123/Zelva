@@ -127,7 +127,7 @@ jobs:
         run: python3 /home/user/cj/audio/glitch.py | tee /tmp/glitch.txt
       - name: Contact sheet
         run: |
-          ffmpeg -v error -y -i /tmp/out/josephine-cochrane-60s-hd-no-captions.mp4 -vf "fps=1,scale=180:320,tile=10x6" -frames:v 1 /tmp/out/contact-sheet.jpg
+          python3 /home/user/cj/audio/contact.py /tmp/out/contact-sheet.jpg
           ls -la /tmp/out
       - uses: actions/upload-artifact@v4
         with:
