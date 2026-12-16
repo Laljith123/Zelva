@@ -55,7 +55,9 @@ jobs:
       - name: Make the captions and the MP4s
         run: python3 /home/user/cj/audio/assemble.py hd /tmp/out josephine-cochrane-60s-hd
       - name: Glitch check (every frame)
-        run: python3 /home/user/cj/audio/glitch.py | tee /tmp/glitch.txt
+        run: |
+          set -o pipefail
+          python3 /home/user/cj/audio/glitch.py | tee /tmp/glitch.txt
       - name: Contact sheet
         run: |
           python3 /home/user/cj/audio/contact.py /tmp/out/contact-sheet.jpg
