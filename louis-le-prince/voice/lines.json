@@ -1,0 +1,31 @@
+{
+ "title": "Louis Le Prince: the man who invented movies and vanished",
+ "duration": 58.5,
+ "model_id": "sonic-3.6",
+ "language": "en",
+ "how_it_works": "The 'Make Louis Le Prince voices' workflow makes one MP3 per line with Cartesia and commits them to louis-le-prince/voice/mp3/ with voices.json (the voice picked for each character). 'start' is where the line is planned to begin (seconds); the preview is retimed to the real MP3 lengths. 'emotion' is a hint; if Cartesia refuses it, the line is made without it. If a character's voice_id is empty, the workflow searches your Cartesia voice library with 'search' and 'gender' and takes the first voice no other character uses. Put a voice id in voice_id to choose a voice yourself, then run the workflow again.",
+ "characters": {
+  "narrator": {"voice_id": "5568a7df-e5ab-4442-9fae-2e9ba1b15ad8", "voice_name": "Quentin", "note": "warm storyteller (same narrator as Garrett Morgan and Josephine)"},
+  "louis": {"voice_id": "", "search": "french", "gender": "masculine", "note": "Louis Le Prince: French inventor living in Leeds, excited, warm"},
+  "porter": {"voice_id": "", "search": "french", "gender": "masculine", "note": "Paris railway porter, puzzled"},
+  "adolphe": {"voice_id": "", "search": "young", "gender": "masculine", "note": "Adolphe Le Prince, his son, in court, angry and sure"}
+ },
+ "lines": [
+  {"id": "n1", "character": "narrator", "start": 0.25, "emotion": "mysterious", "text": "The man who invented movies... boarded this train."},
+  {"id": "n2", "character": "narrator", "start": 3.5, "emotion": "mysterious", "text": "He never got off."},
+  {"id": "n3", "character": "narrator", "start": 5.6, "emotion": "curious", "text": "Two years earlier, in a garden in Leeds, he cranked a camera he built himself."},
+  {"id": "l1", "character": "louis", "start": 9.9, "emotion": "excited", "text": "Keep walking! Don't look at the camera!"},
+  {"id": "n4", "character": "narrator", "start": 12.0, "emotion": "curious", "text": "Two seconds of his family, walking in circles. The oldest surviving film in the world."},
+  {"id": "n5", "character": "narrator", "start": 16.9, "emotion": "content", "text": "He packed his camera for New York, to show the world."},
+  {"id": "l2", "character": "louis", "start": 20.6, "emotion": "content", "text": "Next stop, Paris. Then America."},
+  {"id": "n6", "character": "narrator", "start": 25.2, "emotion": "mysterious", "text": "But when the train pulled into Paris..."},
+  {"id": "p1", "character": "porter", "start": 28.4, "emotion": "curious", "text": "Monsieur? Monsieur Le Prince?"},
+  {"id": "n7", "character": "narrator", "start": 30.6, "emotion": "sad", "text": "His seat was empty. No body. No luggage. Never found."},
+  {"id": "n8", "character": "narrator", "start": 35.6, "emotion": "neutral", "text": "The next year, Thomas Edison showed off his own moving pictures."},
+  {"id": "n9", "character": "narrator", "start": 39.6, "emotion": "sad", "text": "And the world gave him the credit."},
+  {"id": "n10", "character": "narrator", "start": 42.6, "emotion": "determined", "text": "Le Prince's son fought to prove his father was first."},
+  {"id": "a1", "character": "adolphe", "start": 46.2, "emotion": "angry", "text": "My father filmed it first. Two years before Edison!"},
+  {"id": "n11", "character": "narrator", "start": 49.8, "emotion": "sad", "text": "A few years later... the son was found shot dead."},
+  {"id": "n12", "character": "narrator", "start": 54.0, "emotion": "mysterious", "text": "So what really happened... on that train?"}
+ ]
+}
