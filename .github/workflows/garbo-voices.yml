@@ -1,4 +1,4 @@
-name: Make Garbo voices (all three parts)
+name: Make voices (all three parts)
 
 # Run by hand only (Actions tab > this workflow > Run workflow). Never runs on push.
 # One run makes the Cartesia MP3s for every line of Parts 1, 2 and 3 (garbo/voice/lines.json)

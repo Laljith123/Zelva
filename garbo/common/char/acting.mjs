@@ -30,6 +30,6 @@ export const WRITE = H([10, -20, 1], [-16, -18, 1]);          // writing
 export const POINT = H([4, -38, 1], [-30, 6, 1]);             // pointing forward
 export const SHRUG = H([16, -14, 1], [-16, -14, 1]);
 export const OPEN = H([14, -20, 1], [-18, -18, 1]);           // palms open, explaining
-export const ear = H([4, -38, 1], [-6, 14, 1]);               // front hand to the ear (headphones, telephone)
+export const ear = H([4, -38, 1], [-17, 10, 1]);              // front hand to the ear (headphones, telephone), beside the head, never over the eye
 // talk gestures: small hand beats while speaking, from t0 to t1
 export const beats = (P, t, t0, t1, amp = 4, hz = 1.7) => { if (t > t0 && t < t1) { const w = Math.min(1, (t - t0) / 0.3, (t1 - t) / 0.3); P.hands.F[1] += Math.sin((t - t0) * 2 * Math.PI * hz) * amp * w; P.hands.F[0] += Math.cos((t - t0) * 2 * Math.PI * hz * 0.5) * amp * 0.4 * w; } };

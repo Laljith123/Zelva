@@ -17,7 +17,7 @@ cam, E = camera()
 cam_keys(cam, E, [
     (12.8, (-2.4, -1.4, 1.5), JH(12.8) + Vector((0.6, 0, -0.1)), JH(12.8), 28, 3.0),                          # Juan walking in the fog
     (15.2, (-0.6, -0.9, 1.55), JH(15.2), JH(15.2), 32, 2.8),                                                  # he looks back...
-    (16.3, (-0.2, -0.6, 1.6), Vector((5.9, 4.6, 1.5)), Vector((5.9, 4.6, 1.5)), 50, 4.0),                    # ...a coat under the far lamp
+    (16.3, (-0.2, -0.6, 1.6), Vector((3.2, 3.9, 1.5)), Vector((5.9, 4.6, 1.5)), 38, 4.0),                    # ...a coat under the far lamp, Juan still in shot
     (18.0, (0.0, -0.5, 1.6), Vector((5.9, 4.6, 1.55)), Vector((5.9, 4.6, 1.5)), 70, 4.0),
 ])
 finalize(cam, E, "S", samples=8, res=(432, 768), exposure=0.6)

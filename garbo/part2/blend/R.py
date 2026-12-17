@@ -29,7 +29,8 @@ card("harris_R", loc=(0.75, 1.55, 0), scale=1.0, t0=T0, t1=T1, emis=0.45)
 JH = Vector((2.0, 0.15, 1.58)); HH = Vector((0.75, 1.55, 1.6)); RAD = Vector((2.6, 0.35, 0.95))
 cam, E = camera()
 cam_keys(cam, E, [
-    (38.5, (2.1, -0.6, 1.25), RAD + Vector((0, 0, -0.05)), RAD, 30, 2.2),                                  # the glowing dial, the morse key
+    (38.5, (2.9, -0.45, 1.25), RAD + Vector((0, 0, -0.05)), RAD, 30, 2.2),                                  # the glowing dial, the morse key
+    (40.1, (2.8, -1.5, 1.5), (RAD + JH) / 2, (RAD + JH) / 2, 28, 3.0),                                 # pull back off the dial, never across Juan
     (41.4, (1.4, -1.3, 1.6), JH + Vector((0.3, 0, -0.2)), JH, 28, 2.8),                                   # five hundred messages
     (44.6, (0.6, -1.8, 1.8), Vector((0.8, 1.2, 1.5)), JH, 24, 3.5),
     (45.9, (-1.5, 1.6, 2.45), cpos, cpos, 34, 3.0),                                                       # 3 a.m.
@@ -38,8 +39,9 @@ cam_keys(cam, E, [
     (54.0, (1.2, -0.9, 1.62), JH + Vector((-0.4, 0.4, -0.05)), JH, 28, 3.0),
     (57.5, (0.6, -0.6, 1.62), Vector((1.4, 0.8, 1.5)), HH, 26, 3.2),                                      # the masterpiece
     (61.6, (1.4, -0.7, 1.6), JH, JH, 32, 2.8),
-    (68.6, (2.15, -0.55, 1.3), RAD, RAD, 30, 2.2),                                                         # a message from Berlin
+    (68.6, (2.9, -0.45, 1.3), RAD, RAD, 30, 2.2),                                                         # a message from Berlin
+    (69.6, (2.8, -1.5, 1.5), (RAD + JH) / 2, (RAD + JH) / 2, 28, 3.0),                                 # pull back off the dial, never across Juan
     (70.6, (1.45, -0.75, 1.58), JH, JH, 32, 2.6),
-    (T1, (1.65, -0.35, 1.58), JH, JH, 40, 2.4),                                                           # about Juan
+    (T1, (1.55, -0.6, 1.58), JH, JH, 38, 2.4),                                                           # about Juan
 ])
 finalize(cam, E, "R", samples=8, res=(432, 768), exposure=0.5)

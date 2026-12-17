@@ -1,4 +1,4 @@
-name: Garbo Part 2 full HD render and release
+name: Part 2 full HD render and release
 
 # Makes Garbo Part 2 alone in full HD (1080x1920, 50 fps, 75.7 s) and publishes it as its own release.
 # Parts 1, 2 and 3 each have their own workflow like this one; they share the code in garbo/common.
@@ -12,7 +12,7 @@ on:
     inputs:
       tag:
         description: Release tag to publish (an existing release with this tag gets its files replaced)
-        default: garbo-part2-v1-hd
+        default: p2-v2
       samples:
         description: Render samples per pixel (higher is cleaner and slower)
         default: '8'
@@ -50,7 +50,7 @@ jobs:
         run: bash garbo/common/ci/setup_part.sh $PART
       - name: Fit the Cartesia voices and lip-sync
         run: |
-          ls garbo/voice/mp3/*.mp3 > /dev/null 2>&1 || { echo "No voices yet: run 'Make Garbo voices (all three parts)' first."; exit 1; }
+          ls garbo/voice/mp3/*.mp3 > /dev/null 2>&1 || { echo "No voices yet: run 'Make voices (all three parts)' first."; exit 1; }
           python3 $CJ/audio/fit.py $PART $GITHUB_WORKSPACE/garbo/voice/mp3
           python3 $CJ/audio/lipsync.py | tail -3
       - name: Plan the camera and the walks
@@ -137,7 +137,7 @@ jobs:
           python3 $CJ/audio/voices.py
           python3 $CJ/audio/words.py > /dev/null
       - name: Make the captions and the MP4s
-        run: python3 $CJ/audio/assemble.py hd /tmp/out garbo-part2-hd
+        run: python3 $CJ/audio/assemble.py hd /tmp/out p2
       - name: Glitch check (every frame)
         run: |
           set -o pipefail
@@ -157,13 +157,13 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           {
-            echo "Garbo, the double agent who invented an army: Part 2, twenty-seven spies who never existed. Full HD 1080x1920, 75.7 s, 50 fps, Cartesia voices with lip-sync. Rendered in Blender by workflow run ${{ github.run_number }} at ${{ inputs.samples }} samples."
+            echo "p2: 1080x1920, 50 fps. Build ${{ github.run_number }}, ${{ inputs.samples }} samples."
             echo; echo "Files: with captions, without captions, 720x1280 phone copies of both, and a contact sheet."
             echo; echo "## Glitch check"; echo '```'; cat /tmp/glitch.txt; echo '```'
           } > /tmp/notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" /tmp/out/* --clobber
           else
-            gh release create "$TAG" /tmp/out/* --title "Garbo Part 2 (full HD)" --notes-file /tmp/notes.md --target "$GITHUB_SHA"
+            gh release create "$TAG" /tmp/out/* --title "p2" --notes-file /tmp/notes.md --target "$GITHUB_SHA"
           fi
           gh release view "$TAG" --json url --jq .url

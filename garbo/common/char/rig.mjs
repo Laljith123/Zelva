@@ -375,7 +375,7 @@ function head(g, P, neck) {
     line(H, [[-R + 1, hy + 10.5], [R - 1, hy + 10.5]], 0.51, 0.8, 0x2a2e26, false); }
   if (O.headset) {   // radio headphones: band over the head, a cup on the ear we see
     line(H, [[-R * 0.95, hy + 2], [-R * 0.7, hy + R * 0.75], [0, hy + R * 1.05], [R * 0.7, hy + R * 0.75], [R * 0.95, hy + 2]], 0.54, 1.6, 0x2a2420, true);
-    const ex = turn < 0 ? R * 0.55 * (1 - Q) + R * 0.92 * Q : -R * 0.55 * (1 - Q) - R * 0.92 * Q;
+    const ex = (turn < 0 ? 1 : -1) * R * 0.97;   // on the ear at the edge of the head, never over the eye (Part 2 glitch)
     fill(H, circ(ex, hy + 1, 5.2, 16), 0x2a2420, 0.55, 1.2); fill(H, circ(ex, hy + 1, 2.4, 12), 0x5a4a3a, 0.56, 0); }
 }
 

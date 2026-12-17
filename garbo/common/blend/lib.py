@@ -1,5 +1,5 @@
 """v3 helpers: materials, primitives, cards, smoke, effects, camera with roll, render settings."""
-import bpy, math, random, json, os
+import bpy, math, random, json, os, sys
 CJ = os.environ.get('CJ', '/home/user/cj')
 from mathutils import Vector, Matrix, Quaternion
 FPS = int(os.environ.get('FPS', 30))
@@ -143,7 +143,7 @@ def smoke(loc, size, col=(0.6, 0.6, 0.6), alpha=0.6, drift=(0, 0, 0.3), emitc=No
     return o
 
 # ------------------------------------------------------------------ characters as cards
-CARDS = []
+CARDS = []; CLOSE = {}; SEEN = set(); BIG = {}   # PLAN checks: camera too near a character, stretches with nobody in shot
 def card(track, loc=None, path=None, emis=0.55, scale=None, z_lift=0.0, t0=None, t1=None):
     if PLAN:
         s = scale; f0, f1 = F(t0), F(t1)
@@ -315,6 +315,12 @@ def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - 
                 sm["_q"] = qq.copy(); o.rotation_quaternion = qq; o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_quaternion", frame=f); o.keyframe_insert("scale", frame=f)
     if PLAN:
         out = {}
+        # the checks count only frames where this scene is on screen (a scene can be cut in two around another)
+        try:
+            sys.path.insert(0, CJ + "/audio"); from timeline import SEG
+            ON = {f for n_, a_, b_ in SEG if n_ == name[:1] for f in range(a_, b_ + 1)}
+        except Exception: ON = set()
+        if not ON: ON = set(range(s.frame_start, s.frame_end + 1))
         for c in CARDS:
             fr = {}
             for f in range(max(s.frame_start, c["f0"]), min(s.frame_end, c["f1"]) + 1):
@@ -326,9 +332,33 @@ def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - 
                 from bpy_extras.object_utils import world_to_camera_view as w2c
                 ft = w2c(s, cam, o.location); hd = w2c(s, cam, o.location + Vector((0, 0, 1.75 * c["scale"])))
                 fr[f] = [round(vc, 1), round(vel.length, 3), round(ft.x, 3), round(ft.y, 3), round(hd.y, 3), round(ft.z, 2)]
+                # never let the camera pass through or brush a character (Part 1: a hat swept across the lens)
+                zc = min(max(cp.z, o.location.z), o.location.z + 1.95 * c["scale"])
+                near = math.hypot(math.hypot(cp.x - o.location.x, cp.y - o.location.y), cp.z - zc)
+                md = w2c(s, cam, o.location + Vector((0, 0, 0.9 * c["scale"])))
+                if f in ON and near < 0.6 * c["scale"] and md.z > 0 and -0.6 < md.x < 1.6: CLOSE.setdefault(c["name"], []).append((f, round(near, 2)))
+                if hd.z > 0 and 0.02 < hd.x < 0.98 and -0.1 < hd.y < 1.05: SEEN.add(f)
+                # a head must not fill the screen or be cut off by the top edge while it is the subject
+                hc = o.location + Vector((0, 0, 1.6 * c["scale"])); hcv = w2c(s, cam, hc); hrv = w2c(s, cam, hc + right * 0.34 * c["scale"])
+                if f in ON and hcv.z > 0 and 0.15 < hcv.x < 0.85 and (abs(hrv.x - hcv.x) * 2 > 0.92 or (hcv.y + abs(hrv.x - hcv.x) * 9 / 16 > 1.0 and hcv.y < 1.0)): BIG.setdefault(c["name"], []).append(f)
             out[c["name"]] = dict(scale=c["scale"], f0=c["f0"], f1=c["f1"], frames=fr)
         json.dump(out, open(f"{CJ}/char/plan_{name}.json", "w"))
         print("plan written", name)
+        for n_, L in BIG.items():
+            runs = []
+            for f_ in L:
+                if runs and f_ - runs[-1][1] <= 3: runs[-1][1] = f_
+                else: runs.append([f_, f_])
+            long_ = [r for r in runs if r[1] - r[0] + 1 >= 12]     # a flash shorter than about 0.25 s inside a camera move is only noted
+            if long_: print(f"Error: {n_}'s head fills the screen or is cut by the top edge ({len(L)} frames: " + ", ".join(f"{a}-{b}" for a, b in long_) + ")")
+            if len(long_) < len(runs): print(f"note: {n_}'s head brushes the edge briefly in a camera move: " + ", ".join(f"{a}-{b}" for a, b in runs if [a, b] not in long_))
+        for n_, L in CLOSE.items(): print(f"Error: camera too close to {n_} ({len(L)} frames, from frame {L[0][0]} to {L[-1][0]}, nearest {min(d for _, d in L)} m)")
+        gap = [f for f in range(s.frame_start, s.frame_end + 1) if f in ON and f not in SEEN]; run = []
+        for f in gap + [None]:
+            if run and (f is None or f != run[-1] + 1):
+                if len(run) >= 2 * FPS: print(f"note: no character's head in shot for {len(run) / FPS:.1f} s, frames {run[0]}-{run[-1]} (fine only for a planned prop or set shot)")
+                run = []
+            if f is not None: run.append(f)
         if not os.environ.get("STILLS"): return
         ph, nn, ll = new_mat("placeholder"); nn.remove(nn["Principled BSDF"]); oo = nn["Material Output"]
         tc = nn.new("ShaderNodeTexCoord"); sp = nn.new("ShaderNodeSeparateXYZ"); ll.new(tc.outputs["UV"], sp.inputs[0])

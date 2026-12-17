@@ -17,7 +17,7 @@ card("harris_K", loc=(1.5, 2.3, 0), scale=1.0, t0=T0, t1=T1, emis=0.4)
 JH = Vector((-0.45, 0.4, 1.58)); BH = Vector((0.6, 0.45, 1.6)); CH = Vector((-0.45, 0.4, 1.15))
 cam, E = camera()
 cam_keys(cam, E, [
-    (0.0, (-0.1, -0.35, 1.45), CH + Vector((0.05, 0, 0.1)), CH, 36, 2.2),                                   # the Iron Cross in his hand
+    (0.0, (0.1, -0.85, 1.5), CH + Vector((0.05, 0, 0.1)), CH, 30, 2.4),           # the Iron Cross in his hand, wide enough that his whole head fits
     (2.6, (-0.2, -0.9, 1.55), JH + Vector((0, 0, -0.25)), JH, 30, 2.6),
     (5.6, (-0.3, -0.6, 1.56), JH, JH, 36, 2.6),                                                             # 'For me? How kind.'
     (7.4, (0.25, -1.6, 1.65), Vector((0.1, 0.45, 1.35)), JH, 26, 3.2),                                      # the British officer steps up
