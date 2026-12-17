@@ -9,7 +9,10 @@ const { TRACKS } = await import('./acts.mjs');
 const { build, FPS } = await import('./perf.mjs');
 const plans = {}; for (const n of fs.readdirSync(CJ + '/char').filter(x => /^plan_.*\.json$/.test(x))) { try { Object.assign(plans, JSON.parse(fs.readFileSync(`${CJ}/char/${n}`))); } catch {} }
 const OUT = CJ + '/char/frames/', META = CJ + '/char/meta.json';
-const meta = fs.existsSync(META) ? JSON.parse(fs.readFileSync(META)) : {};
+// several tracks draw at once and share meta.json, so it is written whole by rename and a read that catches a half-written file tries again
+const readMeta = () => { for (let i = 0; i < 50; i++) { try { return fs.existsSync(META) ? JSON.parse(fs.readFileSync(META, 'utf8')) : {}; } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100); } } return {}; };
+const writeMeta = (m) => { const tmp = `${META}.${process.pid}.tmp`; fs.writeFileSync(tmp, JSON.stringify(m, null, 1)); fs.renameSync(tmp, META); };
+const meta = readMeta();
 
 function neededSize(names) {
   let need = 0;
@@ -42,7 +45,7 @@ for (const tr of TRACKS) {
   if (want !== 'all' && !want.split(',').includes(tr.name)) continue;
   const size = neededSize([tr.name]);
   await renderTrack(tr, size);
-  const m2 = fs.existsSync(META) ? JSON.parse(fs.readFileSync(META)) : {};   // read again: other tracks may render at the same time
+  const m2 = readMeta();   // read again: other tracks may render at the same time
   m2[tr.name] = { t0: tr.t0, t1: tr.t1, scale: plans[tr.name]?.scale ?? 1, size };
-  fs.writeFileSync(META, JSON.stringify(m2, null, 1));
+  writeMeta(m2);
 }
