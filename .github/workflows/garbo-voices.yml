@@ -1,0 +1,52 @@
+name: Make Garbo voices (all three parts)
+
+# Run by hand only (Actions tab > this workflow > Run workflow). Never runs on push.
+# One run makes the Cartesia MP3s for every line of Parts 1, 2 and 3 (garbo/voice/lines.json)
+# with the CARTESIA_API_KEY secret, then commits them to garbo/voice/mp3/.
+# Run this first. The three "Garbo Part N full HD" workflows read the voices from there.
+on:
+  workflow_dispatch:
+    inputs:
+      lines:
+        description: 'Only remake these line ids (space separated, e.g. "1n3 2j1"). Leave empty to make all 41.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: garbo-voices
+  cancel-in-progress: false
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: bash garbo/common/ci/apt.sh ffmpeg
+      - name: Make voices with Cartesia
+        env:
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
+          ONLY: ${{ github.event.inputs.lines }}
+        run: |
+          set -o pipefail
+          python3 garbo/voice/cartesia.py garbo/voice/mp3 $ONLY | tee log.txt
+          n=$(ls garbo/voice/mp3/*.mp3 | wc -l); echo "$n of 41 voice files"
+          { echo '### Voices'; echo "$n of 41 voice files"; echo '```'; cat log.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep a copy as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: garbo-voices
+          path: garbo/voice/mp3/
+      - name: Commit the MP3s
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add garbo/voice/mp3
+          git diff --cached --quiet && { echo "Nothing new to commit."; exit 0; }
+          git commit -m "Add Garbo Cartesia voices (Parts 1 to 3)"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

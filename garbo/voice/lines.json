@@ -1,0 +1,491 @@
+{
+ "title": "Garbo: the spy who invented an army (Parts 1 to 3)",
+ "model_id": "sonic-3.6",
+ "language": "en",
+ "how_it_works": "The 'Garbo series' workflow makes one MP3 per line with Cartesia, fits each one into its slot ('start' and 'len' in seconds of its part, sped up a little if it runs long) and builds all three parts from them in the same run. 'ph' is the phoneme spelling used for the lip sync. If a character's voice_id is empty, the workflow searches your Cartesia voice library with 'search' and 'gender' and takes the first voice no other character uses. Put a voice id in voice_id to choose a voice yourself.",
+ "characters": {
+  "narrator": {
+   "voice_id": "5568a7df-e5ab-4442-9fae-2e9ba1b15ad8",
+   "voice_name": "Quentin",
+   "spk": "nar",
+   "kokoro": "am_michael",
+   "note": "warm storyteller (same narrator as the other shorts)"
+  },
+  "juan": {
+   "voice_id": "",
+   "search": "spanish",
+   "gender": "masculine",
+   "spk": "juan",
+   "kokoro": "em_alex",
+   "note": "Juan Pujol Garcia, Spanish, sly and charming"
+  },
+  "clerk": {
+   "voice_id": "",
+   "search": "british",
+   "gender": "masculine",
+   "spk": "clerk",
+   "kokoro": "bm_george",
+   "note": "British embassy clerk, Madrid 1941, stiff"
+  },
+  "federico": {
+   "voice_id": "",
+   "search": "german",
+   "gender": "masculine",
+   "spk": "federico",
+   "kokoro": "am_onyx",
+   "note": "German spymaster, cold"
+  },
+  "officer": {
+   "voice_id": "",
+   "search": "deep",
+   "gender": "masculine",
+   "spk": "officer",
+   "kokoro": "am_eric",
+   "note": "German officer in Berlin, pleased"
+  },
+  "harris": {
+   "voice_id": "",
+   "search": "british",
+   "gender": "masculine",
+   "spk": "harris",
+   "kokoro": "bm_lewis",
+   "note": "Tomas Harris, MI5 handler, delighted"
+  },
+  "west": {
+   "voice_id": "",
+   "search": "british",
+   "gender": "masculine",
+   "spk": "west",
+   "kokoro": "bm_fable",
+   "note": "Nigel West, British writer, 1984, amazed"
+  }
+ },
+ "lines": [
+  {
+   "part": 1,
+   "id": "1n1",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "gap": 0.45,
+   "text": "Madrid, nineteen forty-one. A Spanish chicken farmer offers to spy on Hitler... for the British.",
+   "start": 0.45,
+   "len": 6.76,
+   "ph": "mədɹˈɪd, nˈaɪntiːn fˈɔːɹɾiwˌʌn. ɐ spˈænɪʃ tʃˈɪkɪn fˈɑːɹmɚɹ ˈɔfɚz tə spˈaɪ ˌɔn hˈɪtlɚ... fɚðə bɹˈɪɾɪʃ."
+  },
+  {
+   "part": 1,
+   "id": "1c1",
+   "character": "clerk",
+   "emotion": "neutral",
+   "text": "We are not interested. Good day.",
+   "start": 7.46,
+   "len": 2.57,
+   "ph": "wiː ɑːɹ nˌɑːt ˈɪntɹɛstᵻd. ɡˈʊd dˈeɪ."
+  },
+  {
+   "part": 1,
+   "id": "1n2",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "text": "He tries three times. Three times, they say no.",
+   "start": 10.28,
+   "len": 3.27,
+   "ph": "hiː tɹˈaɪz θɹˈiː tˈaɪmz. θɹˈiː tˈaɪmz, ðeɪ sˈeɪ nˈoʊ."
+  },
+  {
+   "part": 1,
+   "id": "1n3",
+   "character": "narrator",
+   "emotion": "determined",
+   "gap": 0.7,
+   "text": "So Juan Pujol has a crazier idea. He'll get the Nazis to hire him instead.",
+   "start": 14.25,
+   "len": 5.81,
+   "ph": "sˌoʊ hwˈɑːn pjˈuːdʒɑːl hɐz ɐ kɹˈeɪziɚɹ aɪdˈiə. hiːl ɡɛt ðə nˈɑːtsɪz tə hˈaɪɚ hˌɪm ɪnstˈɛd."
+  },
+  {
+   "part": 1,
+   "id": "1n4",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "text": "With a fake diplomatic passport, he finds a German spymaster.",
+   "start": 20.31,
+   "len": 4.36,
+   "ph": "wɪð ɐ fˈeɪk dˌɪpləmˈæɾɪk pˈæspɔːɹt, hiː fˈaɪndz ɐ dʒˈɜːmən spˈaɪmæstɚ."
+  },
+  {
+   "part": 1,
+   "id": "1f1",
+   "character": "federico",
+   "emotion": "neutral",
+   "text": "You will go to London. You will be our eyes.",
+   "start": 24.92,
+   "len": 2.59,
+   "ph": "juː wɪl ɡˌoʊ tə lˈʌndən. juː wɪl biː ˌaʊɚɹ ˈaɪz."
+  },
+  {
+   "part": 1,
+   "id": "1n5",
+   "character": "narrator",
+   "emotion": "curious",
+   "text": "They give him invisible ink, a codebook... and six hundred pounds.",
+   "start": 27.76,
+   "len": 4.53,
+   "ph": "ðeɪ ɡˈɪv hˌɪm ɪnvˈɪzᵻbəl ˈɪŋk, ɐ kˈoʊdbʊk... ænd sˈɪks hˈʌndɹɪd pˈaʊndz."
+  },
+  {
+   "part": 1,
+   "id": "1n6",
+   "character": "narrator",
+   "emotion": "curious",
+   "gap": 0.7,
+   "text": "But Juan never goes to London. He goes to Lisbon.",
+   "start": 32.99,
+   "len": 3.4,
+   "ph": "bˌʌt hwˈɑːn nˈɛvɚ ɡoʊz tə lˈʌndən. hiː ɡoʊz tə lˈɪsbən."
+  },
+  {
+   "part": 1,
+   "id": "1j1",
+   "character": "juan",
+   "emotion": "excited",
+   "text": "Why travel... when I can just make it up?",
+   "start": 36.64,
+   "len": 2.26,
+   "ph": "wˌaɪ tɹˈævəl... wˌɛn aɪ kæn dʒˈʌst mˌeɪk ɪɾ ˈʌp?"
+  },
+  {
+   "part": 1,
+   "id": "1n7",
+   "character": "narrator",
+   "emotion": "curious",
+   "text": "With a guidebook and cinema newsreels, he invents spy reports from a country he's never seen.",
+   "start": 39.15,
+   "len": 6.06,
+   "ph": "wɪð ɐ ɡˈaɪdbʊk ænd sˈɪnəmə nˈuːzɹiːlz, hiː ɪnvˈɛnts spˈaɪ ɹᵻpˈɔːɹts fɹʌm ɐ kˈʌntɹi hiːz nˈɛvɚ sˈiːn."
+  },
+  {
+   "part": 1,
+   "id": "1n8",
+   "character": "narrator",
+   "emotion": "content",
+   "text": "Men in Glasgow, he reports, will do anything... for a litre of wine.",
+   "start": 45.46,
+   "len": 4.43,
+   "ph": "mˈɛn ɪn ɡlˈæzɡoʊ, hiː ɹᵻpˈɔːɹts, wɪl dˈuː ˈɛnɪθˌɪŋ... fɚɹə lˈiːɾɚɹ ʌv wˈaɪn."
+  },
+  {
+   "part": 1,
+   "id": "1n9",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "gap": 0.7,
+   "text": "Berlin believes every word.",
+   "start": 50.59,
+   "len": 1.84,
+   "ph": "bɜːlˈɪn bᵻlˈiːvz ˈɛvɹi wˈɜːd."
+  },
+  {
+   "part": 1,
+   "id": "1o1",
+   "character": "officer",
+   "emotion": "excited",
+   "text": "Excellent! Agent Arabel is our best man in Britain.",
+   "start": 52.68,
+   "len": 3.11,
+   "ph": "ˈɛksələnt! ˈeɪdʒənt ˈæɹəbəl ɪz ˌaʊɚ bˈɛst mˈæn ɪn bɹˈɪtən."
+  },
+  {
+   "part": 1,
+   "id": "1n10",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "gap": 0.8,
+   "text": "They're so convincing, MI5 starts hunting a German spy... who isn't even in Britain.",
+   "start": 56.59,
+   "len": 6.35,
+   "ph": "ðeɪɚ sˌoʊ kənvˈɪnsɪŋ, ˌɛmˈaɪ fˈaɪv stˈɑːɹts hˈʌntɪŋ ɐ dʒˈɜːmən spˈaɪ... hˌuː ˌɪzənt ˈiːvən ɪn bɹˈɪtən."
+  },
+  {
+   "part": 1,
+   "id": "1n11",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "text": "Now two secret services want Juan Pujol. And he's about to knock on the British door... one more time.",
+   "start": 63.19,
+   "len": 7.07,
+   "ph": "nˈaʊ tˈuː sˈiːkɹᵻt sˈɜːvɪsᵻz wˈɔnt hwˈɑːn pjˈuːdʒɑːl. ænd hiːz ɐbˌaʊt tə nˈɑːk ɔnðə bɹˈɪɾɪʃ dˈɔːɹ... wˈʌn mˈɔːɹ tˈaɪm."
+  },
+  {
+   "part": 2,
+   "id": "2n1",
+   "character": "narrator",
+   "emotion": "content",
+   "gap": 0.45,
+   "text": "London, nineteen forty-two. This time, the British say yes.",
+   "start": 0.45,
+   "len": 4.14,
+   "ph": "lˈʌndən, nˈaɪntiːn fˈɔːɹɾitˈuː. ðɪs tˈaɪm, ðə bɹˈɪɾɪʃ sˈeɪ jˈɛs."
+  },
+  {
+   "part": 2,
+   "id": "2h1",
+   "character": "harris",
+   "emotion": "excited",
+   "text": "You made up a whole spy network? Then let's make it bigger.",
+   "start": 4.84,
+   "len": 4.04,
+   "ph": "juː mˌeɪd ˌʌp ɐ hˈoʊl spˈaɪ nˈɛtwɜːk? ðˈɛn lˈɛts mˌeɪk ɪt bˈɪɡɚ."
+  },
+  {
+   "part": 2,
+   "id": "2n2",
+   "character": "narrator",
+   "emotion": "content",
+   "text": "His new codename: Garbo. The best actor in the world.",
+   "start": 9.13,
+   "len": 3.67,
+   "ph": "hɪz nˈuː kˈoʊdneɪm: ɡˈɑːɹboʊ. ðə bˈɛst ˈæktɚɹ ɪnðə wˈɜːld."
+  },
+  {
+   "part": 2,
+   "id": "2n3",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "gap": 0.7,
+   "text": "Together they build an army of ghosts: twenty-seven agents... and not one of them is real.",
+   "start": 13.5,
+   "len": 6.14,
+   "ph": "təɡˌɛðɚ ðeɪ bˈɪld ɐn ˈɑːɹmi ʌv ɡˈoʊsts: twˈɛntisˈɛvən ˈeɪdʒənts... ænd nˌɑːt wˈʌn ʌv ðˌɛm ɪz ɹˈiːəl."
+  },
+  {
+   "part": 2,
+   "id": "2n4",
+   "character": "narrator",
+   "emotion": "curious",
+   "text": "When one fake agent misses a real fleet, Juan kills him off, with an obituary in the paper.",
+   "start": 19.89,
+   "len": 6.55,
+   "ph": "wˌɛn wˈʌn fˈeɪk ˈeɪdʒənt mˈɪsɪz ɐ ɹˈiːəl flˈiːt, hwˈɑːn kˈɪlz hˌɪm ˈɔf, wɪð ɐn oʊbˈɪtʃuːˌɛɹi ɪnðə pˈeɪpɚ."
+  },
+  {
+   "part": 2,
+   "id": "2j1",
+   "character": "juan",
+   "emotion": "sad",
+   "text": "Poor man. His widow will need money.",
+   "start": 26.69,
+   "len": 2.25,
+   "ph": "pˈʊɹ mˈæn. hɪz wˈɪdoʊ wɪl nˈiːd mˈʌni."
+  },
+  {
+   "part": 2,
+   "id": "2n5",
+   "character": "narrator",
+   "emotion": "content",
+   "text": "Berlin pays her a pension.",
+   "start": 29.19,
+   "len": 1.67,
+   "ph": "bɜːlˈɪn pˈeɪz hɜːɹ ɐ pˈɛnʃən."
+  },
+  {
+   "part": 2,
+   "id": "2n6",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "gap": 0.7,
+   "text": "Nineteen forty-four. Hitler knows the Allies are coming. But where?",
+   "start": 31.56,
+   "len": 4.39,
+   "ph": "nˈaɪntiːn fˈɔːɹɾifˈɔːɹ. hˈɪtlɚ nˈoʊz ðɪ ˈælaɪz ɑːɹ kˈʌmɪŋ. bˌʌt wˈɛɹ?"
+  },
+  {
+   "part": 2,
+   "id": "2g1",
+   "character": "federico",
+   "emotion": "neutral",
+   "text": "Garbo. Where will they land?",
+   "start": 36.2,
+   "len": 1.93,
+   "ph": "ɡˈɑːɹboʊ. wˌɛɹ wɪl ðeɪ lˈænd?"
+  },
+  {
+   "part": 2,
+   "id": "2n7",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "gap": 0.7,
+   "text": "Juan's ghosts send five hundred messages about a huge army in Kent... that doesn't exist.",
+   "start": 38.83,
+   "len": 6.29,
+   "ph": "hwˈɑːnz ɡˈoʊsts sˈɛnd fˈaɪv hˈʌndɹɪd mˈɛsɪdʒᵻz ɐbˌaʊt ɐ hjˈuːdʒ ˈɑːɹmi ɪn kˈɛnt... ðæt dˈʌzənt ɛɡzˈɪst."
+  },
+  {
+   "part": 2,
+   "id": "2n8",
+   "character": "narrator",
+   "emotion": "determined",
+   "text": "At three a.m. on D-Day, he radios a warning. Germany doesn't answer until eight.",
+   "start": 45.37,
+   "len": 6.23,
+   "ph": "æt θɹˈiː ˈeɪ.ˈɛm. ˌɔn dˈiːdˈeɪ, hiː ɹˈeɪdɪˌoʊz ɐ wˈɔːɹnɪŋ. dʒˈɜːməni dˈʌzənt ˈænsɚɹ ʌntˈɪl ˈeɪt."
+  },
+  {
+   "part": 2,
+   "id": "2j2",
+   "character": "juan",
+   "emotion": "angry",
+   "text": "I warned you! Why does no one listen?",
+   "start": 51.85,
+   "len": 1.98,
+   "ph": "aɪ wˈɔːɹnd juː! wˌaɪ dˈʌz nˈoʊwˈʌn lˈɪsən?"
+  },
+  {
+   "part": 2,
+   "id": "2n9",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "text": "Three days later, his masterpiece: Normandy is only a trick. The real attack will come at Calais.",
+   "start": 54.08,
+   "len": 7.02,
+   "ph": "θɹˈiː dˈeɪz lˈeɪɾɚ, hɪz mˈæstɚpˌiːs: nˈɔːɹməndi ɪz ˈoʊnli ɐ tɹˈɪk. ðə ɹˈiːəl ɐtˈæk wɪl kˈʌm æt kˈæleɪ."
+  },
+  {
+   "part": 2,
+   "id": "2n10",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "gap": 0.7,
+   "text": "Hitler believes him. Twenty-one divisions wait at Calais for weeks... for an army that isn't there.",
+   "start": 61.8,
+   "len": 6.37,
+   "ph": "hˈɪtlɚ bᵻlˈiːvz hˌɪm. twˈɛntiwˈʌn dᵻvˈɪʒənz wˈeɪt æt kˈæleɪ fɔːɹ wˈiːks... fɚɹən ˈɑːɹmi ðæt ˌɪzənt ðˈɛɹ."
+  },
+  {
+   "part": 2,
+   "id": "2n11",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "gap": 0.8,
+   "text": "Then a message arrives from Berlin. And it's about Juan.",
+   "start": 68.97,
+   "len": 3.59,
+   "ph": "ðˈɛn ɐ mˈɛsɪdʒ ɚɹˈaɪvz fɹʌm bɜːlˈɪn. ænd ɪts ɐbˌaʊt hwˈɑːn."
+  },
+  {
+   "part": 3,
+   "id": "3n1",
+   "character": "narrator",
+   "emotion": "curious",
+   "gap": 0.45,
+   "text": "July, nineteen forty-four. Germany awards Juan... the Iron Cross.",
+   "start": 0.45,
+   "len": 5.18,
+   "ph": "dʒuːlˈaɪ, nˈaɪntiːn fˈɔːɹɾifˈɔːɹ. dʒˈɜːməni ɐwˈɔːɹdz hwˈɑːn... ðɪ ˈaɪɚn kɹˈɔs."
+  },
+  {
+   "part": 3,
+   "id": "3j1",
+   "character": "juan",
+   "emotion": "content",
+   "text": "For me? How kind.",
+   "start": 5.88,
+   "len": 1.38,
+   "ph": "fɔːɹ mˌiː? hˌaʊ kˈaɪnd."
+  },
+  {
+   "part": 3,
+   "id": "3n2",
+   "character": "narrator",
+   "emotion": "content",
+   "text": "Then Britain gives him a medal too. Decorated by both sides of the war.",
+   "start": 7.51,
+   "len": 4.9,
+   "ph": "ðˈɛn bɹˈɪtən ɡˈɪvz hˌɪm ɐ mˈɛdəl tˈuː. dˈɛkɚɹˌeɪɾᵻd baɪ bˈoʊθ sˈaɪdz ʌvðə wˈɔːɹ."
+  },
+  {
+   "part": 3,
+   "id": "3n3",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "gap": 0.7,
+   "text": "But after the war, escaped Nazis might want to know... who fooled them.",
+   "start": 13.11,
+   "len": 4.53,
+   "ph": "bˌʌt ˈæftɚ ðə wˈɔːɹ, ɛskˈeɪpt nˈɑːtsɪz mˌaɪt wˈɔnt tə nˈoʊ... hˌuː fˈuːld ðˌɛm."
+  },
+  {
+   "part": 3,
+   "id": "3n4",
+   "character": "narrator",
+   "emotion": "mysterious",
+   "gap": 0.7,
+   "text": "So in nineteen forty-nine, with MI5's help, Juan Pujol dies of malaria in Africa.",
+   "start": 18.34,
+   "len": 6.88,
+   "ph": "sˌoʊ ɪn nˈaɪntiːn fˈɔːɹtinˈaɪn, wɪð ˌɛmˈaɪ fˈaɪv hˈɛlp, hwˈɑːn pjˈuːdʒɑːl dˈaɪz ʌv mælˈɛɹiə ɪn ˈæfɹɪkə."
+  },
+  {
+   "part": 3,
+   "id": "3n5",
+   "character": "narrator",
+   "emotion": "content",
+   "text": "Except he doesn't. He moves to Venezuela and runs a little bookshop... for thirty-five years.",
+   "start": 25.47,
+   "len": 6.34,
+   "ph": "ɛksˈɛpt hiː dˈʌzənt. hiː mˈuːvz tə vˌɛnɪzwˈeɪlə ænd ɹˈʌnz ɐ lˈɪɾəl bˈʊkʃɑːp... fɔːɹ θˈɜːɾifˈaɪv jˈɪɹz."
+  },
+  {
+   "part": 3,
+   "id": "3n6",
+   "character": "narrator",
+   "emotion": "curious",
+   "gap": 0.7,
+   "text": "Then a writer named Nigel West refuses to believe it. He hunts for years, until New Orleans, nineteen eighty-four.",
+   "start": 32.51,
+   "len": 8.44,
+   "ph": "ðˈɛn ɐ ɹˈaɪɾɚ nˈeɪmd nˈaɪdʒəl wˈɛst ɹᵻfjˈuːzᵻz tə bᵻlˈiːv ɪt. hiː hˈʌnts fɔːɹ jˈɪɹz, ʌntˈɪl nˈuː ˈɔːɹliənz, nˈaɪntiːn ˈeɪɾifˈɔːɹ."
+  },
+  {
+   "part": 3,
+   "id": "3w1",
+   "character": "west",
+   "emotion": "surprised",
+   "text": "Juan Pujol? You're supposed to be dead.",
+   "start": 41.2,
+   "len": 3.13,
+   "ph": "hwˈɑːn pjˈuːdʒɑːl? jʊɹ səpˈoʊzd təbi dˈɛd."
+  },
+  {
+   "part": 3,
+   "id": "3j2",
+   "character": "juan",
+   "emotion": "content",
+   "text": "I was. It was my best performance.",
+   "start": 44.58,
+   "len": 2.18,
+   "ph": "aɪ wʌz. ɪt wʌz maɪ bˈɛst pɚfˈɔːɹməns."
+  },
+  {
+   "part": 3,
+   "id": "3n7",
+   "character": "narrator",
+   "emotion": "content",
+   "gap": 0.7,
+   "text": "Forty years after D-Day, Juan walks the beaches of Normandy... where his lies saved thousands of lives.",
+   "start": 47.46,
+   "len": 7.13,
+   "ph": "fˈɔːɹɾi jˈɪɹz ˈæftɚ dˈiːdˈeɪ, hwˈɑːn wˈɔːks ðə bˈiːtʃᵻz ʌv nˈɔːɹməndi... wˌɛɹ hɪz lˈaɪz sˈeɪvd θˈaʊzəndz ʌv lˈaɪvz."
+  },
+  {
+   "part": 3,
+   "id": "3n8",
+   "character": "narrator",
+   "emotion": "content",
+   "text": "The greatest double agent of the war never stole a single secret. He made them up.",
+   "start": 54.84,
+   "len": 5.5,
+   "ph": "ðə ɡɹˈeɪɾɪst dˈʌbəl ˈeɪdʒənt ʌvðə wˈɔːɹ nˈɛvɚ stˈoʊl ɐ sˈɪŋɡəl sˈiːkɹᵻt. hiː mˌeɪd ðˌɛm ˈʌp."
+  }
+ ]
+}
