@@ -3,6 +3,10 @@
 # Copies the shared scripts, then that part's own scenes, acting and score over them.
 set -e
 PART=$1; G=$(cd "$(dirname "$0")/../.." && pwd); CJ=${CJ:?set CJ}
+# on a GitHub runner /home/user does not exist and only root may make it, so make it with sudo and hand it to the runner's user
+if ! mkdir -p "$CJ" 2>/dev/null; then
+  sudo mkdir -p "$CJ" && sudo chown -R "$(id -u)":"$(id -g)" "$(dirname "$CJ")" "$CJ"
+fi
 mkdir -p "$CJ"/{char/frames,blend,render,vo,audio,cap,test,seq}
 cp "$G"/common/char/*.mjs "$G"/common/char/*.sh "$G"/common/char/package*.json "$CJ"/char/
 cp "$G"/common/blend/*.py "$CJ"/blend/
