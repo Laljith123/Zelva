@@ -23,4 +23,4 @@ cam_keys(cam, E, [
     (60.4, (-0.6, -0.8, 2.4), Vector((1.4, 6.0, 1.2)), JH(60.4), 24, 5.0),
     (T1, (-1.4, -2.6, 5.5), Vector((1.0, 18.0, 0.6)), Vector((1.5, 6.0, 1.0)), 20, 8.0),                     # rising over the beach
 ])
-finalize(cam, E, "Z", samples=8, res=(432, 768), exposure=0.0)
+finalize(cam, E, "Z", samples=8, res=(432, 768), exposure=-0.2)

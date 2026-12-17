@@ -7,6 +7,8 @@ CJ = os.environ.get('CJ', '/home/user/cj'); HERE = os.path.dirname(os.path.abspa
 part, src = int(sys.argv[1]), sys.argv[2]
 doc = json.load(open(os.path.join(HERE, 'lines.json'))); chars = doc['characters']
 os.makedirs(f'{CJ}/vo', exist_ok=True); info = {}
+# a line may run into the quiet before the next line of its part (keeps speed-ups small)
+starts = sorted(l['start'] for l in doc['lines'] if l['part'] == part)
 for l in doc['lines']:
     if l['part'] != part: continue
     p = next((f'{src}/{l["id"]}{e}' for e in ('.mp3', '.wav') if os.path.exists(f'{src}/{l["id"]}{e}')), None)
@@ -16,7 +18,8 @@ for l in doc['lines']:
     a, sr = sf.read(tmp); os.remove(tmp)
     env = np.abs(a); thr = max(0.01, env.max() * 0.02); idx = np.where(env > thr)[0]
     a = a[max(0, idx[0] - int(0.03 * sr)): idx[-1] + int(0.08 * sr)]
-    dur = len(a) / sr; room = l['len'] - 0.05; out = f'{CJ}/vo/{l["id"]}.wav'
+    dur = len(a) / sr; nxt = next((t for t in starts if t > l['start'] + 0.01), None)
+    room = max(l['len'] - 0.05, (nxt - l['start'] - 0.15) if nxt else 0); out = f'{CJ}/vo/{l["id"]}.wav'
     if dur > room:
         k = min(1.3, dur / room); sf.write(tmp, a, sr)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', f'atempo={k:.4f}', '-ar', '44100', out], check=True); os.remove(tmp)

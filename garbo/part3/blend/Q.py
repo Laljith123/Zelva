@@ -19,7 +19,7 @@ cam, E = camera()
 cam_keys(cam, E, [
     (18.0, (-1.8, -2.4, 2.0), Vector((0.4, 1.2, 1.4)), JH, 24, 4.0),                                        # sun through the shop window
     (21.0, (0.1, -0.2, 1.5), JH + Vector((0, 0, -0.3)), JH, 30, 2.8),                                       # the newspaper
-    (24.6, (0.45, 0.6, 1.5), JH + Vector((0, 0, -0.25)), JH + Vector((0, 0, -0.25)), 38, 2.4),             # his own obituary
+    (24.6, (0.4, 0.3, 1.55), JH + Vector((0, 0, -0.15)), JH + Vector((0, 0, -0.15)), 34, 2.4),             # his own obituary
     (27.75, (0.5, 0.75, 1.55), JH, JH, 36, 2.4),
     (28.4, (-0.6, -1.2, 1.7), Vector((0.5, 1.4, 1.35)), JH, 26, 3.5),                                       # thirty-five years later
     (32.2, (-0.3, -0.7, 1.62), JH, JH, 30, 3.0),

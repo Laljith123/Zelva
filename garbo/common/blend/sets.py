@@ -369,7 +369,9 @@ def street(kind):
     box("pavement", (0, 3.6, 0.07), (40, 3.4, 0.14), pave)
     fac = {'madrid': [(0.72, 0.55, 0.38), (0.65, 0.48, 0.34), (0.78, 0.66, 0.5)], 'london': [(0.3, 0.2, 0.16), (0.25, 0.18, 0.15), (0.35, 0.3, 0.27)],
            'orleans': [(0.85, 0.55, 0.45), (0.55, 0.65, 0.55), (0.9, 0.75, 0.5), (0.55, 0.6, 0.75)]}[kind]
-    win_on = emit("winwarm", (1.0, 0.72, 0.4), 1.6 if night else 1.2); win_off = M_("windark", (0.05, 0.06, 0.08), 0.15)
+    win_on = emit("winwarm", (1.0, 0.72, 0.4), 1.6 if night else 1.2)
+    if kind == 'london': win_on = emit("winblackout", (1.0, 0.7, 0.4), 0.15)   # blackout: curtains drawn, only a faint edge of light
+    win_off = M_("windark", (0.05, 0.06, 0.08), 0.15)
     iron = M_("iron", (0.03, 0.03, 0.03), 0.4, 0.5); trim = M_("trim", (0.85, 0.82, 0.75), 0.6)
     x = -9.0; k = 0
     while x < 9:
@@ -380,10 +382,10 @@ def street(kind):
         for fl in range(3):
             z = 1.3 + fl * 2.2
             for j in range(2):
-                wx = x + w * (0.3 + 0.4 * j); lit = random.random() < (0.55 if night else 0.1)
+                wx = x + w * (0.3 + 0.4 * j); lit = random.random() < (0.15 if kind == 'london' else 0.55 if night else 0.1)
                 box(f"w{k}{fl}{j}", (wx, 5.49, z), (0.7, 0.02, 1.3), win_on if lit else win_off)
                 box(f"wf{k}{fl}{j}", (wx, 5.47, z - 0.68), (0.85, 0.08, 0.06), trim)
-                if lit and night and fl == 0: light("POINT", (wx, 5.2, z), 15, (1.0, 0.72, 0.4), 0.3)
+                if lit and night and fl == 0 and kind != 'london': light("POINT", (wx, 5.2, z), 15, (1.0, 0.72, 0.4), 0.3)
             if kind == 'orleans' and fl > 0:   # wrought-iron balcony across the facade
                 box(f"bal{k}{fl}", (x + w / 2, 5.1, z - 0.85), (w - 0.1, 0.8, 0.05), iron)
                 box(f"rail{k}{fl}", (x + w / 2, 4.72, z - 0.3), (w - 0.1, 0.03, 0.03), iron)
@@ -393,7 +395,7 @@ def street(kind):
         if kind != 'orleans': box(f"door{k}", (x + w * 0.5, 5.47, 1.1), (1.0, 0.06, 2.1), M_(f"doorm{k}", (0.2, 0.1, 0.05), 0.5))
         x += w; k += 1
     lamps = []
-    for k, lx in enumerate((-5.5, -1.8 if kind == 'madrid' else 0.5, 6.5)):
+    for k, lx in enumerate((-5.5, {'madrid': -1.8, 'orleans': 3.6}.get(kind, 0.5), 6.5)):
         cyl(f"lp{k}", (lx, 2.3, 1.7), 0.05, 3.4, iron, v=10)
         box(f"lh{k}", (lx, 2.3, 3.55), (0.28, 0.28, 0.4), emit(f"lgm{k}", (1.0, 0.8, 0.5), 4.0 if night else 0.5))
         L = light("POINT", (lx, 2.3, 3.5), 130 if night else 0, (1.0, 0.75, 0.45), 0.2); lamps.append(L)
@@ -412,7 +414,8 @@ def street(kind):
         world((0.04, 0.05, 0.12), 0.5, stars=True)
     elif kind == 'london':
         world((0.05, 0.06, 0.1), 0.4)
-        [smoke((x, y, 0.5), 2.6, col=(0.5, 0.55, 0.65), alpha=0.22, drift=(0.15, 0, 0.02), spin=0.05) for x in range(-6, 7, 2) for y in (3.4, 5.0)]
+        light("SUN", (0, 0, 10), 0.9, (0.6, 0.7, 1.0), 1.0, rot=(R(60), 0, R(20)))   # moonlight over the blacked-out street
+        [smoke((x, y, 0.5), 2.6, col=(0.5, 0.55, 0.65), alpha=0.22, drift=(0.15, 0, 0.02), spin=0.05) for x in range(-6, 7, 2) for y in (4.2, 5.1)]
     else:
         world((1.0, 0.75, 0.5), 0.9, sky=((1.0, 0.7, 0.45), (0.4, 0.55, 0.85)))
         light("SUN", (0, 0, 10), 3.5, (1.0, 0.78, 0.55), 1.0, rot=(R(72), 0, R(-40)))
@@ -461,13 +464,21 @@ def beach(kind):
         box("searchlamp", (5.5, 4.0, 2.6), (0.6, 0.6, 0.6), M_("slbody", (0.1, 0.1, 0.1), 0.4))
         P.update(soldiers=[(-1.6, 4.2), (0.4, 5.0), (1.5, 3.4)], front=(0, -2))
     else:
-        world((0.9, 0.85, 0.8), 1.0, sky=((0.95, 0.85, 0.75), (0.35, 0.55, 0.9)))
-        light("SUN", (0, 0, 10), 4.0, (1.0, 0.92, 0.8), 1.0, rot=(R(40), 0, R(160)))
-        granite = tex_mat("granite", "noise", (0.5, 0.5, 0.5), (0.62, 0.62, 0.6), scale=10, rough=0.7, bump=0.1)
+        world((0.95, 0.7, 0.5), 0.55, sky=((1.0, 0.72, 0.48), (0.32, 0.45, 0.75)))       # late afternoon, golden
+        light("SUN", (0, 0, 10), 3.2, (1.0, 0.8, 0.58), 1.0, rot=(R(66), 0, R(150)))
+        granite = tex_mat("granite", "noise", (0.42, 0.42, 0.42), (0.55, 0.55, 0.53), scale=10, rough=0.7, bump=0.1)
         box("memorial", (2.6, 4.2, 0.9), (1.2, 0.6, 1.8), granite); box("memtop", (2.6, 4.2, 1.85), (1.4, 0.7, 0.12), granite)
-        for k, c in enumerate(((0.05, 0.1, 0.4), (0.6, 0.05, 0.05), (0.05, 0.25, 0.1))):
-            cyl(f"fpole{k}", (1.4 + k * 0.6, 5.2, 2.5), 0.03, 5.0, M_("polem", (0.85, 0.85, 0.85), 0.3, 0.6), v=8)
-            box(f"fflag{k}", (1.75 + k * 0.6, 5.2, 4.6), (0.65, 0.01, 0.42), M_(f"flagc{k}", c, 0.8))
+        text3d("6 JUNE\n1944", (2.6, 3.88, 1.15), 0.2, M_("memtxt", (0.72, 0.6, 0.35), 0.3, 0.9), extrude=0.01)
+        pole = M_("polem", (0.85, 0.85, 0.85), 0.3, 0.6); fw, fh = 0.65, 0.42
+        for k in range(3): cyl(f"fpole{k}", (1.4 + k * 0.7, 5.2, 2.5), 0.03, 5.0, pole, v=8)
+        # France, Britain, America
+        P0 = Vector((1.4 + fw / 2 + 0.02, 5.2, 4.6))
+        for j, c in enumerate(((0.05, 0.12, 0.45), (0.85, 0.85, 0.83), (0.7, 0.05, 0.06))):
+            box(f"ffr{j}", P0 + Vector(((j - 1) * fw / 3, 0, 0)), (fw / 3, 0.01, fh), M_(f"ffrc{j}", c, 0.8))
+        union_flag("fuk", Vector((2.1 + fw / 2 + 0.02, 5.2, 4.6)), fw, fh)
+        P2 = Vector((2.8 + fw / 2 + 0.02, 5.2, 4.6))
+        for j in range(7): box(f"fus{j}", P2 + Vector((0, 0, fh / 2 - (j + 0.5) * fh / 7)), (fw, 0.01, fh / 7), M_("fusr" if j % 2 == 0 else "fusw", (0.7, 0.05, 0.06) if j % 2 == 0 else (0.85, 0.85, 0.83), 0.8))
+        box("fusb", P2 + Vector((-fw / 4, -0.008, fh / 4)), (fw / 2, 0.01, fh / 2), M_("fusbl", (0.05, 0.08, 0.3), 0.8))
         for k in range(40): box(f"grass{k}", (random.uniform(-6, 6), random.uniform(3.5, 6.5), 0.25), (0.02, 0.02, 0.5), M_("grassm", (0.45, 0.5, 0.25), 0.8), rot=(random.uniform(-0.3, 0.3), random.uniform(-0.3, 0.3), 0))
         for k in range(6): birds((random.uniform(-8, 8), 25, random.uniform(6, 10)), n=3, radius=3, seed=k)
         P.update(front=(0, -2))
