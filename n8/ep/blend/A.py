@@ -50,6 +50,26 @@ for k in range(0, int(T1 * 10) + 1):
     lens = 20 if t < 0.2 else (26 if t < 7 else 24)
     K.append((t, cp, aim, hz, lens, 4.0))
 cam, E = camera(); cam_keys(cam, E, K)
+# rain streaks hanging in the air all down the fall line: she drops past them, so they rush upward and the fall reads at once.
+# One mesh, fixed in the world for the whole scene; none within 1.2 m of the camera's path, so none sweeps across the lens.
+import bmesh
+CP = [Vector(k[1]) for k in K]
+def near_cam(p):
+    for a, b in zip(CP, CP[1:]):
+        ab = b - a; u = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+        if (a + ab * u - p).length < 1.2: return True
+    return False
+random.seed(5); bm = bmesh.new(); placed = 0
+while placed < 2600:
+    a = random.uniform(0, 2 * math.pi); d = random.uniform(2.2, 13); z = random.uniform(23, Z(0) + 6)
+    p = Vector((math.cos(a) * d, math.sin(a) * d, z))
+    if near_cam(p): continue
+    L = random.uniform(0.9, 1.6); w = 0.012
+    vs = [bm.verts.new(p + Vector((dx, dy, dz))) for dz in (0, L) for dx, dy in ((-w, 0), (w, 0), (0, -w), (0, w))]
+    bm.faces.new((vs[0], vs[1], vs[5], vs[4])); bm.faces.new((vs[2], vs[3], vs[7], vs[6])); placed += 1
+me = bpy.data.meshes.new("rain"); bm.to_mesh(me); bm.free(); rain = bpy.data.objects.new("rain", me); bpy.context.collection.objects.link(rain)
+rm = M_("rainm", (0.62, 0.66, 0.72), 0.3); rm.blend_method = "BLEND" if hasattr(rm, "blend_method") else None
+rain.data.materials.append(rm); rain.visible_shadow = False
 # lightning: a bolt behind her as the camera sees it, the clouds lit up
 def campos(t): hz = HEAD(t); return hz + OFF(t)
 for tb, seed in ((3.55, 3), (5.4, 7)):
