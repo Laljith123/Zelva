@@ -1,28 +1,158 @@
 {
-"title": "Single episode: fall from the sky, walk out of the jungle (true story, 1971)",
-"model_id": "sonic-3.6",
-"language": "en",
-"how_it_works": "The voices workflow makes one MP3 per line with Cartesia into n8/voice/mp3. The render fits each line into its slot ('start' and 'len' in seconds), sped up a little only if it runs long, so the animation timing never changes. 'ph' is the phoneme spelling for the lip sync. An empty voice_id means: search the Cartesia library with 'search' and 'gender' and take the first voice no other character uses.",
-"characters": {
-"host": {"voice_id": "", "name": "Leo", "search": "Leo", "gender": "masculine", "spk": "nar", "kokoro": "am_michael", "speed": 1.12,
- "note": "emotive storyteller, like a friend telling a crazy true story"},
-"mother": {"voice_id": "", "search": "german", "gender": "feminine", "spk": "mother", "kokoro": "bf_emma", "speed": 0.9,
- "note": "the girl's mother, calm and quiet"},
-"father": {"voice_id": "", "search": "german", "gender": "masculine", "spk": "father", "kokoro": "bm_george", "speed": 0.95,
- "note": "the girl's father, remembered: warm, steady advice"}
-},
-"lines": [
-{"part": 1, "id": "a01", "character": "host", "emotion": "anticipation", "text": "Christmas Eve, 1971. A girl falls two miles out of the sky... still strapped to her seat."},
-{"part": 1, "id": "a02", "character": "host", "emotion": "neutral", "text": "She's seventeen, flying over the Amazon. Her mother is right beside her."},
-{"part": 1, "id": "a03", "character": "mother", "emotion": "sad", "text": "Now it's all over."},
-{"part": 1, "id": "a04", "character": "host", "emotion": "scared", "text": "Lightning hits. The plane rips apart. She drops three kilometres, spinning, into the trees."},
-{"part": 1, "id": "a05", "character": "host", "emotion": "surprised", "text": "Christmas morning. She wakes up alone. Broken collarbone. No glasses. One sandal."},
-{"part": 1, "id": "a06", "character": "host", "emotion": "sad", "text": "Ninety-one people died. She's the only one alive."},
-{"part": 1, "id": "a07", "character": "host", "emotion": "neutral", "text": "Then she remembers her dad."},
-{"part": 1, "id": "a08", "character": "father", "emotion": "neutral", "text": "If you're ever lost, find water. Follow it. It leads to people."},
-{"part": 1, "id": "a09", "character": "host", "emotion": "determined", "text": "So she walks. Creek. Stream. River. Day after day."},
-{"part": 1, "id": "a10", "character": "host", "emotion": "anticipation", "text": "Her wound fills with maggots. Then... a hut by the river."},
-{"part": 1, "id": "a11", "character": "host", "emotion": "excited", "text": "Next morning, forest workers walk in. She's saved."},
-{"part": 1, "id": "a12", "character": "host", "emotion": "amazed", "text": "Today, she's a scientist... protecting that same jungle."}
-]
+ "title": "Single episode: fall from the sky, walk out of the jungle (true story, 1971)",
+ "model_id": "sonic-3.6",
+ "language": "en",
+ "how_it_works": "The voices workflow makes one MP3 per line with Cartesia into n8/voice/mp3. The render fits each line into its slot ('start' and 'len' in seconds), sped up a little only if it runs long, so the animation timing never changes. 'ph' is the phoneme spelling for the lip sync. An empty voice_id means: search the Cartesia library with 'search' and 'gender' and take the first voice no other character uses.",
+ "characters": {
+  "host": {
+   "voice_id": "",
+   "name": "Leo",
+   "search": "Leo",
+   "gender": "masculine",
+   "spk": "nar",
+   "kokoro": "am_michael",
+   "speed": 1.12,
+   "note": "emotive storyteller, like a friend telling a crazy true story"
+  },
+  "mother": {
+   "voice_id": "",
+   "search": "german",
+   "gender": "feminine",
+   "spk": "mother",
+   "kokoro": "bf_emma",
+   "speed": 0.9,
+   "note": "the girl's mother, calm and quiet"
+  },
+  "father": {
+   "voice_id": "",
+   "search": "german",
+   "gender": "masculine",
+   "spk": "father",
+   "kokoro": "bm_george",
+   "speed": 0.95,
+   "note": "the girl's father, remembered: warm, steady advice"
+  }
+ },
+ "lines": [
+  {
+   "part": 1,
+   "id": "a01",
+   "character": "host",
+   "emotion": "anticipation",
+   "text": "Christmas Eve, 1971. A girl falls two miles out of the sky... still strapped to her seat.",
+   "ph": "kɹˈɪsməs ˈiːv, nˈaɪntiːnhˈʌndɹɪd sˈɛvənti wˈʌn. ɐ ɡˈɜːl fˈɔːlz tˈuː mˈaɪlz ˌaʊɾəv ðə skˈaɪ... stˈɪl stɹˈæpt tə hɜː sˈiːt.",
+   "start": 0.3,
+   "len": 6.3
+  },
+  {
+   "part": 1,
+   "id": "a02",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "She's seventeen, flying over the Amazon. Her mother is right beside her.",
+   "ph": "ʃiːz sˈɛvəntˌiːn, flˈaɪɪŋ ˌoʊvɚ ðɪ ˈæmɐzˌɑːn. hɜː mˈʌðɚɹ ɪz ɹˈaɪt bᵻsˈaɪd hɜː.",
+   "start": 6.9,
+   "len": 4.4
+  },
+  {
+   "part": 1,
+   "id": "a03",
+   "character": "mother",
+   "emotion": "sad",
+   "text": "Now it's all over.",
+   "ph": "nˈaʊ ɪts ˈɔːl ˈoʊvɚ.",
+   "start": 11.45,
+   "len": 1.5
+  },
+  {
+   "part": 1,
+   "id": "a04",
+   "character": "host",
+   "emotion": "scared",
+   "text": "Lightning hits. The plane rips apart. She drops three kilometres, spinning, into the trees.",
+   "ph": "lˈaɪtnɪŋ hˈɪts. ðə plˈeɪn ɹˈɪps ɐpˈɑːɹt. ʃiː dɹˈɑːps θɹˈiː kˈɪləmˌiːɾɚz, spˈɪnɪŋ, ˌɪntʊ ðə tɹˈiːz.",
+   "start": 13.05,
+   "len": 5.4
+  },
+  {
+   "part": 1,
+   "id": "a05",
+   "character": "host",
+   "emotion": "surprised",
+   "text": "Christmas morning. She wakes up alone. Broken collarbone. No glasses. One sandal.",
+   "ph": "kɹˈɪsməs mˈɔːɹnɪŋ. ʃiː wˈeɪks ˌʌp ɐlˈoʊn. bɹˈoʊkən kˈɑːlɚbˌoʊn. nˈoʊ ɡlˈæsᵻz. wˈʌn sˈændəl.",
+   "start": 18.9,
+   "len": 4.8
+  },
+  {
+   "part": 1,
+   "id": "a06",
+   "character": "host",
+   "emotion": "sad",
+   "text": "Ninety-one people died. She's the only one alive.",
+   "ph": "nˈaɪntiwˈʌn pˈiːpəl dˈaɪd. ʃiːz ðɪ ˈoʊnli wˈʌn ɐlˈaɪv.",
+   "start": 23.9,
+   "len": 3.1
+  },
+  {
+   "part": 1,
+   "id": "a07",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "Then she remembers her dad.",
+   "ph": "ðˈɛn ʃiː ɹᵻmˈɛmbɚz hɜː dˈæd.",
+   "start": 27.2,
+   "len": 1.7
+  },
+  {
+   "part": 1,
+   "id": "a08",
+   "character": "father",
+   "emotion": "neutral",
+   "text": "If you're ever lost, find water. Follow it. It leads to people.",
+   "ph": "ɪf jʊɹ ˈɛvɚ lˈɔst, fˈaɪnd wˈɔːɾɚ. fˈɑːloʊ ɪt. ɪt lˈiːdz tə pˈiːpəl.",
+   "start": 29.05,
+   "len": 4.3
+  },
+  {
+   "part": 1,
+   "id": "a09",
+   "character": "host",
+   "emotion": "determined",
+   "text": "So she walks. Creek. Stream. River. Day after day.",
+   "ph": "sˌoʊ ʃiː wˈɔːks. kɹˈiːk. stɹˈiːm. ɹˈɪvɚ. dˈeɪ ˈæftɚ dˈeɪ.",
+   "start": 33.55,
+   "len": 2.8
+  },
+  {
+   "part": 1,
+   "id": "a10",
+   "character": "host",
+   "emotion": "anticipation",
+   "text": "Her wound fills with maggots. Then... a hut by the river.",
+   "ph": "hɜː wˈuːnd fˈɪlz wɪð mˈæɡəts. ðˈɛn... ɐ hˈʌt baɪ ðə ɹˈɪvɚ.",
+   "start": 36.55,
+   "len": 3.3
+  },
+  {
+   "part": 1,
+   "id": "a11",
+   "character": "host",
+   "emotion": "excited",
+   "text": "Next morning, forest workers walk in. She's saved.",
+   "ph": "nˈɛkst mˈɔːɹnɪŋ, fˈɔːɹɪst wˈɜːkɚz wˈɔːk ˈɪn. ʃiːz sˈeɪvd.",
+   "start": 40.0,
+   "len": 3.2
+  },
+  {
+   "part": 1,
+   "id": "a12",
+   "character": "host",
+   "emotion": "amazed",
+   "text": "Today, she's a scientist... protecting that same jungle.",
+   "ph": "tədˈeɪ, ʃiːz ɐ sˈaɪəntɪst... pɹətˈɛktɪŋ ðæt sˈeɪm dʒˈʌŋɡəl.",
+   "start": 43.45,
+   "len": 3.3
+  }
+ ]
 }

@@ -75,10 +75,12 @@ function legs(P) {
     // blend in the standing idle as the walk fades, so starting and stopping never pops
     const s0 = Math.sin(t * 1.1 + (P.seed ?? 0)) * (P.idle ?? 1);
     hipx += (1 - W) * s0 * 1.6; hipy += (1 - W) * (-1 + Math.sin(t * 2.3) * 0.45 - Math.abs(s0) * 0.5 + 2.5 * W);
-  } else if (mode === 'sit') { hipy = P.seatY ?? 46; F = [[-30, 0, 0], [-24, 0, 0]]; }
-  else {
-    const s = Math.sin(t * 1.1 + (P.seed ?? 0)) * (P.idle ?? 1);    // slow weight shift
-    hipx = s * 1.6; F = [[-6, 0, 0], [7, 0, 0]]; hipy = HIPY - 1 + Math.sin(t * 2.3) * 0.45 - Math.abs(s) * 0.5;
+  } else {
+    // standing, sitting, or anywhere between (sitW 0..1 eases a sit-down or a stand-up, so it never pops)
+    const sw = mode === 'sit' ? 1 : clamp(P.sitW ?? 0, 0, 1), k = sw * sw * (3 - 2 * sw);
+    const s = Math.sin(t * 1.1 + (P.seed ?? 0)) * (P.idle ?? 1) * (1 - k);    // slow weight shift
+    hipx = s * 1.6; hipy = lerp(HIPY - 1 + Math.sin(t * 2.3) * 0.45 - Math.abs(s) * 0.5, P.seatY ?? 46, k);
+    F = [[lerp(-6, -30, k), 0, 0], [lerp(7, -24, k), 0, 0]];
   }
   if (Q > 0) { hipx *= 1 - Q; F = F.map((f, i) => [lerp(f[0], i ? 6 : -6, Q), f[1], f[2] * (1 - Q)]); }
   if (P.turnP !== undefined && mode !== 'walk') {   // the feet step round through the turn: back foot first, then the front one
@@ -108,13 +110,15 @@ export function character(P) {
     const f = L.F[i], hx = hip[0] + (i ? 3 : -3);
     const foot = [hip[0] + f[0], f[1]];
     const shoe = back ? 0x100c0a : (O.shoes ?? 0x1e1712);
-    if (!skirt) {
-      const kneeP = P.loco === 'sit' ? [hx - 28, hip[1] + 2] : ik([hx, hip[1]], foot, L.LT, L.LS, -1)[0];
+    if (!skirt || O.hemY) {
+      const sw = P.loco === 'sit' ? 1 : P.loco === 'walk' ? 0 : clamp(P.sitW ?? 0, 0, 1), k = sw * sw * (3 - 2 * sw), kI = ik([hx, hip[1]], foot, L.LT, L.LS, -1)[0];
+      let kneeP = [lerp(kI[0], hx - 28, k), lerp(kI[1], hip[1] + 2, k)];
+      if (Q > 0 && k > 0) kneeP = [lerp(kneeP[0], hx * 1.6, Q * k), lerp(kneeP[1], hip[1] - 5, Q * k)];   // seated, facing us: thighs come toward us (short), shins hang down
       limb(g, [[hx, hip[1] + 4], kneeP, foot], z, 6.4, back ? (O.trousersSh ?? SHADE(O.trousers ?? 0x2a2a30, 0.55)) : (O.trousers ?? 0x2a2a30));   // back leg clearly darker so left and right steps read
     }
     const a = f[2] || 0, ca = Math.cos(a), sa = Math.sin(a);
     const sh = SY([[3, 3.3], [-8.5, 3.0], [-10.5, -0.5], [3.5, -1.1]], 1).map(([x, y]) => [x * (1 - 0.45 * Q), y]).map(([x, y]) => [foot[0] + x * ca - y * sa, foot[1] + 1.4 + x * sa + y * ca]);
-    if (!skirt || f[1] < 9) fill(g, sh, shoe, skirt ? -1.5 + (back ? 0 : 0.1) : z + 0.01, 1.4);
+    if (!skirt || O.hemY || f[1] < 9) fill(g, sh, shoe, skirt && !O.hemY ? -1.5 + (back ? 0 : 0.1) : z + 0.01, 1.4);
   }
   // ---- arms: hand targets relative to the shoulders, blended upstream (no pose pops)
   const tw = (P.loco === 'walk' ? L.twist * 1.5 : 0) * (1 - Q);
@@ -157,15 +161,28 @@ function body(g, P, O, hip, neck, L) {
     // skirt: bell to the floor, bustle at the back (+x), hem swings with a lag
     const hemL = -34 * wide + swing * 6 + (L.F[0][0] < -5 && L.F[0][1] > 0 ? -2 : 0), hemR = 30 * wide + swing * 5;
     const bust = (O.bustle ?? 1) * (1 - Q);
-    const sk = [[bx(wy) - ww, wy], [bx(wy) - ww - 6, wy - 22], [hx + hemL + 3, 10], [hx + hemL, 1.5], [hx - 10 + swing * 5, -0.5 + Math.abs(swing) * 0.8], [hx + 10 + swing * 4, -0.5],
+    let sk = [[bx(wy) - ww, wy], [bx(wy) - ww - 6, wy - 22], [hx + hemL + 3, 10], [hx + hemL, 1.5], [hx - 10 + swing * 5, -0.5 + Math.abs(swing) * 0.8], [hx + 10 + swing * 4, -0.5],
       [hx + hemR, 1.5], [hx + hemR + 2 + bust * 4, 16], [bx(wy) + ww + 13 * bust, wy - 14], [bx(wy) + ww + 4 * bust, wy - 2], [bx(wy) + ww, wy]];
+    // a knee-length dress: the hem rises to hemY (floor-level points map up, nearer the legs)
+    const hemMap = q => (O.hemY && q[1] < 26) ? [hx + (q[0] - hx) * 0.6, O.hemY + (q[1] - 1.5) * 0.5] : q;
+    sk = sk.map(hemMap);
+    // seated (sitW eases it): the skirt lies over the thighs to the knee, then hangs (to the knee, or to the ankle for a long dress)
+    const sw = P.loco === 'sit' ? 1 : P.loco === 'walk' ? 0 : clamp(P.sitW ?? 0, 0, 1), ks = sw * sw * (3 - 2 * sw), hp = hip[1];
+    if (ks > 0) {
+      const lo = O.hemY ? hp - 7 : 3;
+      const seat = [sk[0], [hx - 12, hp + 9], [hx - 27, hp + 5], [hx - 35, O.hemY ? hp - 1 : 8], [hx - 31, lo], [hx - 12, O.hemY ? lo : lo + 1],
+        [hx + 7, O.hemY ? hp - 6 : hp - 12], [hx + 13, hp + 2], [bx(wy) + ww + 3, wy - 12], [bx(wy) + ww + 1, wy - 2], sk[10]];
+      sk = sk.map((q, i) => [lerp(q[0], seat[i][0], ks), lerp(q[1], seat[i][1], ks)]);
+    }
     // facing us: the skirt is a plain bell, the facing-side outline mirrored (the bustle point eases in between)
-    const M = q => [-q[0], q[1]], skF = [sk[0], sk[1], sk[2], sk[3], sk[4], M(sk[4]), M(sk[3]), M(sk[2]), M(sk[1]), [-(sk[0][0] + sk[1][0]) / 2 + 1, (sk[0][1] + sk[1][1]) / 2], M(sk[0])]
-      .map(q => [q[0] - (sk[0][0] - M(sk[10])[0]) / 2 * 0, q[1]]);
+    const M = q => [-q[0], q[1]], skF = [sk[0], sk[1], sk[2], sk[3], sk[4], M(sk[4]), M(sk[3]), M(sk[2]), M(sk[1]), [-(sk[0][0] + sk[1][0]) / 2 + 1, (sk[0][1] + sk[1][1]) / 2], M(sk[0])];
+    if (ks > 0) for (const i of [2, 3, 4, 5, 6, 7]) skF[i] = [skF[i][0] * (1 - 0.35 * ks), skF[i][1]];   // seated, facing us: knees together, not a wide bell
     const skS = Q > 0 ? sk.map((q, i) => [lerp(q[0], skF[i][0], Q), lerp(q[1], skF[i][1], Q)]) : sk; fill(g, skS, O.skirt, -0.2, 1.8);
-    if (Q < 0.97) fill(g, SH(FOLLOW([[bx(wy) + 4, wy - 2], [bx(wy) + ww + 4 * bust, wy - 2], [bx(wy) + ww + 13 * bust, wy - 14], [hx + hemR + 2 + bust * 4, 16], [hx + hemR, 1.5], [hx + 6 + swing * 4, 0.5], [hx + 2 + swing * 3, 20]], sk, skS), skS), O.skirtSh, -0.19, 0);
+    if (Q < 0.97 && ks < 0.02) { const shp = [[bx(wy) + 4, wy - 2], [bx(wy) + ww + 4 * bust, wy - 2], [bx(wy) + ww + 13 * bust, wy - 14], [hx + hemR + 2 + bust * 4, 16], [hx + hemR, 1.5], [hx + 6 + swing * 4, 0.5], [hx + 2 + swing * 3, 20]].map(hemMap);
+      fill(g, SH(FOLLOW(shp, sk, skS), skS), O.skirtSh, -0.19, 0); }
     // pleat lines that move with the hem
-    for (let k = -2; k <= 2; k++) line(g, [[bx(wy) + k * 3.4, wy - 3], [hx + k * 9 + swing * 4 * (1 + k * 0.1), 6]], -0.18, 0.8, INK, false);
+    const pe = lerp(O.hemY ? O.hemY + 3 : 6, O.hemY ? hp - 3 : 8, ks);
+    for (let k = -2; k <= 2; k++) line(g, [[bx(wy) + k * 3.4, wy - 3], [lerp(hx + k * (O.hemY ? 5.4 : 9) + swing * 4 * (1 + k * 0.1), hx - 14 + k * 5 * (1 - ks * 0.4), ks * (1 - Q)), pe]], -0.18, 0.8, INK, false);
     if (O.trim) line(g, SY([[hx + hemL + 1.5, 5], [hx - 10 + swing * 5, 3.5 + Math.abs(swing) * 0.8], [hx + 10 + swing * 4, 3.5], [hx + hemR - 0.5, 5]], 3), -0.17, 2.2, O.trim);
     if (O.apron) { fill(g, SY([[bx(wy) - ww + 1, wy - 1], [bx(wy) - ww - 7, 18], [hx - 18 + swing * 5, 9], [hx + 2 + swing * 4, 9], [bx(wy) + 5, 18], [bx(wy) + 2, wy - 1]], 5), O.apron, -0.15, 1.4);
       line(g, [[(bx(wy) - ww - 3) * (1 - Q), 24], [(hx - 14 + swing * 5) * (1 - Q), 13 + 11 * Q]], -0.14, 0.6, 0x9a958c); }
@@ -265,11 +282,17 @@ function head(g, P, neck) {
   // hair behind the head (bun, long back hair)
   const hair = O.hair;
   if (hair === 'bun') { const bl = F.bunLag ?? 0, bxx = (R * 0.62 - turn * 6) * (1 - Q); fill(H, circ(bxx + bl * 2.5, hy + R * 0.78 + bl * 0.6, 8.5, 28), O.hairCol, -0.05, 2.2); line(H, circ(bxx + bl * 2.5, hy + R * 0.78 + bl * 0.6, 5, 20).concat([[bxx + bl * 2.5 + 5, hy + R * 0.78 + bl * 0.6]]), -0.04, 0.6, 0x000000, false); }
+  if (hair === 'long') {
+    const bl = F.bunLag ?? 0;
+    const pr = [[-R * 0.55, hy + R * 0.95], [R * 0.6, hy + R * 0.92], [R * 1.08, hy + R * 0.3], [R * 1.12 + bl * 1.5, hy - R * 0.7], [R * 1.0 + bl * 2.5, hy - R * 1.5], [R * 0.45 + bl * 2, hy - R * 1.55], [R * 0.3, hy - R * 0.7], [-R * 0.2, hy - R * 0.2]];
+    const fr = [[-R * 0.85, hy + R * 0.85], [R * 0.85, hy + R * 0.85], [R * 1.12, hy], [R * 1.12, hy - R * 1.45], [R * 0.6, hy - R * 1.5], [-R * 0.6, hy - R * 1.5], [-R * 1.12, hy - R * 1.45], [-R * 1.12, hy]];
+    fill(H, pr.map((q, i) => [lerp(q[0], fr[i][0], Q), lerp(q[1], fr[i][1], Q)]), O.hairCol, -0.05, 2.0);
+  }
   fill(H, circ(0, hy, R, 72), skin, 0, 3.4, false);
   if (Q < 0.97) fill(H, SH([[R * 0.25, hy - R * 0.96], [R * 0.86, hy - R * 0.5], [R * 0.98, hy + R * 0.05], [R * 0.8, hy + R * 0.55], [R * 0.72, hy + R * 0.05], [R * 0.5, hy - R * 0.6]]), skinSh, 0.01, 0, true);
   if (turn < -0.25) fill(H, circ(R - 2 + fx * 0.2, hy - 1, 3.6, 16, 1.2), skin, -0.05, 1.2);
   // hair on top of the head
-  if (hair === 'bun' || hair === 'maid') {
+  if (hair === 'bun' || hair === 'maid' || hair === 'long') {
     const p = turn * 5;
     fill(H, SY([[-R * 0.98, hy + 2], [-R * 0.9, hy + R * 0.55], [-R * 0.4, hy + R * 0.97], [R * 0.2, hy + R * 1.03], [R * 0.75, hy + R * 0.72], [R * 0.99, hy + 2], [R * 0.85, hy + 4], [R * 0.55, hy + R * 0.42], [p + 4, hy + R * 0.62], [p - 2, hy + R * 0.5], [-R * 0.5, hy + R * 0.42], [-R * 0.85, hy + 5]], 5), O.hairCol, 0.05, 2.0);
     const mir = q => q.map(([x, y]) => [-x, y]);

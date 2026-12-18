@@ -12,8 +12,8 @@ cp "$G"/common/char/*.mjs "$G"/common/char/*.sh "$G"/common/char/package*.json "
 cp "$G"/common/blend/*.py "$CJ"/blend/
 cp "$G"/common/audio/*.py "$CJ"/audio/
 cp "$G"/voice/lines.json "$CJ"/audio/
-cp "$G"/part$PART/char/*.mjs "$CJ"/char/
-cp "$G"/part$PART/blend/*.py "$CJ"/blend/
-cp "$G"/part$PART/audio/*.py "$CJ"/audio/
+cp "$G"/${PDIR:-part$PART}/char/*.mjs "$CJ"/char/
+cp "$G"/${PDIR:-part$PART}/blend/*.py "$CJ"/blend/
+cp "$G"/${PDIR:-part$PART}/audio/*.py "$CJ"/audio/
 [ -d "$G"/common/char/node_modules ] && [ ! -e "$CJ"/char/node_modules ] && ln -s "$G"/common/char/node_modules "$CJ"/char/node_modules || true
 echo "part $PART ready in $CJ"

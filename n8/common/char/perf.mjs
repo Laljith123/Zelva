@@ -91,6 +91,16 @@ export function build(tr) {
     if (flipT !== turnS.to) { turnS = { from: turnS.cur, to: flipT, t0: t, d: TURN * Math.max(0.5, Math.abs(flipT - turnS.cur) / 2) }; }
     { const u = clamp((t - turnS.t0) / turnS.d, 0, 1), e = u * u * (3 - 2 * u); turnS.cur = turnS.from + (turnS.to - turnS.from) * e;
       P.flip = turnS.cur; if (u > 0 && u < 1 && Math.abs(turnS.to - turnS.from) > 1) P.turnP = u; }
+    // the view drawn comes from where the character faces in the 3D world and where the camera is (plan[6] = angle from
+    // facing the camera, + toward screen right): profile, three-quarter or front, so a camera moving round a character
+    // shows it from the side it really sees, and walking left or right always faces the way it goes. Smoothed, never popped.
+    const th = pf ? pf[6] : null;
+    if (th !== null && th !== undefined && tr.autoView !== false) {
+      const tgt = clamp(-th / (Math.PI / 2), -1, 1);
+      P.flip = clamp(spr('view', tgt, 380, 39), -1, 1);
+      if (Math.abs(P.flip) < 0.02) P.flip = P.flip < 0 ? -0.02 : 0.02;
+      delete P.turnP;
+    }
     // secondary: skirt sway lags the card speed, bun lags the head
     sway = spr('sway', clamp(-vc / 160, -1, 1) * W + Math.sin(t * 1.3) * 0.08, 90, 9);
     P.sway = sway;

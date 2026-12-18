@@ -148,7 +148,10 @@ SIDE = {}; NEARL = {}; EDGE_OK = set(); NEAR = 1.0   # stricter framing checks: 
 def planned(t0, t1):
     """mark a planned prop or set shot (no head needed) so the framing checks skip it"""
     EDGE_OK.update(range(F(t0), F(t1) + 1))
-def card(track, loc=None, path=None, emis=0.55, scale=None, z_lift=0.0, t0=None, t1=None):
+def card(track, loc=None, path=None, emis=0.55, scale=None, z_lift=0.0, t0=None, t1=None, face=None, ride=False):
+    """face: where the character faces when not walking, as [(t, yaw degrees)] keys (yaw 0 = +x, 90 = +y) or a function t -> yaw;
+    walking faces the way it goes. The drawn view (profile, three-quarter, front) then follows the camera (see perf.mjs).
+    ride: carried along (a seat that falls or spins), never walking: the face keys alone set where it faces."""
     if PLAN:
         s = scale; f0, f1 = F(t0), F(t1)
         bpy.ops.mesh.primitive_plane_add(size=2); o = bpy.context.active_object; o.name = track
@@ -172,7 +175,7 @@ def card(track, loc=None, path=None, emis=0.55, scale=None, z_lift=0.0, t0=None,
     o.scale = (s, s, 1)
     o.hide_render = True; o.keyframe_insert("hide_render", frame=1); o.hide_render = False; o.keyframe_insert("hide_render", frame=f0)
     o.hide_render = True; o.keyframe_insert("hide_render", frame=f1 + 1)
-    CARDS.append(dict(o=o, name=track, scale=s, loc=Vector(loc) if loc is not None else None, path=path, f0=f0, f1=f1, z=z_lift))
+    CARDS.append(dict(o=o, name=track, scale=s, loc=Vector(loc) if loc is not None else None, path=path, f0=f0, f1=f1, z=z_lift, face=face, ride=ride))
     return o
 
 def card_emis(o, seq):
@@ -216,7 +219,10 @@ def fireball(loc, t0, r=1.6, dur=1.2, es=30):
     return o, L
 
 def flash(loc, t0, energy=8000, col=(1, 0.97, 0.9), dur=0.25, size=0.2):
-    L = light("POINT", loc, 0, col, size); key_light(L, ((t0 - 0.02, 0), (t0, energy), (t0 + dur, 0))); return L
+    L = light("POINT", loc, 0, col, size); f0 = F(t0)
+    for f, e in ((f0 - 1, 0), (f0, energy), (max(F(t0 + dur), f0 + 1), 0)):   # whole frames: at low fps two keys on one frame left the light on from the start
+        L.data.energy = e; L.data.keyframe_insert("energy", frame=f)
+    return L
 
 def motes(center, size, n=60, t0=0, t1=60, col=(1, 0.85, 0.6), es=3.0, r=0.006, drift=0.12):
     m = emit("mote", col, es)
@@ -326,17 +332,33 @@ def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - 
             ON = {f for n_, a_, b_ in SEG if n_ == name[:1] for f in range(a_, b_ + 1)}
         except Exception: ON = set()
         if not ON: ON = set(range(s.frame_start, s.frame_end + 1))
+        AWAY = {}
         for c in CARDS:
-            fr = {}
+            fr = {}; hd_ = None; lastwalk = -1e9; face = c.get("face")
             for f in range(max(s.frame_start, c["f0"]), min(s.frame_end, c["f1"]) + 1):
                 t = (f - 1) / FPS; p0 = c["path"](t - 0.5 / FPS) if c["path"] else c["loc"]; p1 = c["path"](t + 0.5 / FPS) if c["path"] else c["loc"]
                 vel = (p1 - p0) * FPS; s.frame_set(f); cp = cam.matrix_world.translation
+                if c.get("ride"): vel = Vector((0, 0, 0))
                 o = c["o"]; dd = cp - o.location; a = math.atan2(dd.x, -dd.y); right = Vector((math.cos(a), math.sin(a), 0))
                 vc = vel.dot(right) * 100 / c["scale"]
                 # where on screen the feet and head are (0..1, y up), to check framing
                 from bpy_extras.object_utils import world_to_camera_view as w2c
                 ft = w2c(s, cam, o.location); hd = w2c(s, cam, o.location + Vector((0, 0, 1.75 * c["scale"])))
-                fr[f] = [round(vc, 1), round(vel.length, 3), round(ft.x, 3), round(ft.y, 3), round(hd.y, 3), round(ft.z, 2)]
+                # which way the character faces in the world: the way it walks, else its face keys; then the angle from facing the camera
+                spd = math.hypot(vel.x, vel.y); raw = None; k_ = 1.0
+                if spd > 0.25: raw = math.atan2(vel.y, vel.x); lastwalk = t; k_ = 1 - math.exp(-1 / FPS / 0.1)
+                elif callable(face): raw = math.radians(face(t))
+                else:
+                    ks = [y for tk, y in (face or []) if tk <= t and tk > lastwalk]
+                    raw = math.radians(ks[-1]) if ks else hd_; k_ = 1 - math.exp(-1 / FPS / 0.12)
+                if raw is not None:
+                    hd_ = raw if hd_ is None else hd_ + ((raw - hd_ + math.pi) % (2 * math.pi) - math.pi) * k_
+                th = None
+                if hd_ is not None:
+                    tc = Vector((dd.x, dd.y)).normalized(); hv = Vector((math.cos(hd_), math.sin(hd_)))
+                    th = round(math.atan2(hv.dot(Vector((right.x, right.y))), hv.dot(tc)), 3)
+                    if f in ON and spd > 0.3 and abs(th) > 2.0: AWAY.setdefault(c["name"], []).append(f)
+                fr[f] = [round(vc, 1), round(vel.length, 3), round(ft.x, 3), round(ft.y, 3), round(hd.y, 3), round(ft.z, 2), th]
                 # never let the camera pass through or brush a character (Part 1: a hat swept across the lens)
                 zc = min(max(cp.z, o.location.z), o.location.z + 1.95 * c["scale"])
                 near = math.hypot(math.hypot(cp.x - o.location.x, cp.y - o.location.y), cp.z - zc)
@@ -352,6 +374,13 @@ def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - 
                 if f in ON and hcv.z > 0 and 0.15 < hcv.x < 0.85 and (abs(hrv.x - hcv.x) * 2 > 0.92 or (hcv.y + abs(hrv.x - hcv.x) * 9 / 16 > 1.0 and hcv.y < 1.0)): BIG.setdefault(c["name"], []).append(f)
             out[c["name"]] = dict(scale=c["scale"], f0=c["f0"], f1=c["f1"], frames=fr)
         json.dump(out, open(f"{CJ}/char/plan_{name}.json", "w"))
+        for n_, L in AWAY.items():   # the rig has no back view: a walk straight away from the camera reads as walking backwards
+            runs = []
+            for f_ in L:
+                if runs and f_ - runs[-1][1] <= 2: runs[-1][1] = f_
+                else: runs.append([f_, f_])
+            runs = [r for r in runs if r[1] - r[0] + 1 >= 0.3 * FPS]
+            if runs: print(f"Error: {n_} walks away from the camera: " + ", ".join(f"{a}-{b}" for a, b in runs))
         print("plan written", name)
         for n_, L in BIG.items():
             runs = []

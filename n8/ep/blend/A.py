@@ -1,0 +1,74 @@
+"""Scene A: the sky over the rainforest, Christmas Eve 1971 (0-6.75 s, then 14.3-18.65 s).
+A girl still strapped into a row of three plane seats falls through storm clouds, spinning slowly. Lightning.
+Later the canopy rushes up and she drops into a great tree. The camera falls with her the whole way."""
+import bpy, math, random, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mathutils import Vector, Matrix
+from lib import *
+from eset import *
+T0, T1 = 0.0, 18.65
+s = reset(T0, T1); R = math.radians
+AX = Vector((0, 0, 0))
+sky((0, 0))
+LAND = 18.2
+def Z(t):          # the row's height: 14 m/s down through the clouds, into the tree at LAND, a short sink in the branches
+    if t < LAND: return 27.0 + 14.0 * (LAND - t)
+    return 27.0 - 1.1 * (1 - math.exp(-(t - LAND) / 0.18))
+def CAMA(t):       # the camera's angle round her (degrees): it orbits as they fall
+    return -55 + 14 * t if t < 10 else 40 + 10 * (t - 14.3)
+def YAW(t):        # the row rocks and spins, but keeps her turned toward the lens (within about 55 degrees) so her face stays in view
+    if t < 10: return CAMA(t) + 90 + 50 * math.sin(2 * math.pi * t / 5.5)
+    return CAMA(t) + 90 + 55 * math.sin(2 * math.pi * (t - 14.3) / 3.2)
+def ROT(t): return (R(5 * math.sin(t * 1.3)), R(4 * math.sin(t * 0.9 + 1)), R(YAW(min(t, LAND))))
+row = seat_row("fallrow", belts=(0, 1, 2))
+for k in range(int(T1 * FPS) + 3):
+    t = (k) / FPS; f = k + 1
+    row.location = (AX.x, AX.y, Z(t)); row.rotation_euler = ROT(t)
+    row.keyframe_insert("location", frame=f); row.keyframe_insert("rotation_euler", frame=f)
+SEAT = Vector((-0.47, -0.08, 0.0))     # her place in the row (window seat), feet on the row's floor line
+def GIRL(t):
+    yw = R(YAW(min(t, LAND))); c, s_ = math.cos(yw), math.sin(yw)
+    return Vector((AX.x + c * SEAT.x - s_ * SEAT.y, AX.y + s_ * SEAT.x + c * SEAT.y, Z(t)))
+card("girl_A", path=GIRL, scale=0.92, t0=T0, t1=T1, emis=0.35, face=lambda t: YAW(min(t, LAND)) - 90, ride=True)
+HEAD = lambda t: GIRL(t) + Vector((0, 0, 1.15))
+# the camera falls with her: wide at first, rushing in, orbiting slowly; after the break-up it looks down at the canopy
+def OFF(t):
+    if t < 7:
+        a = R(CAMA(t)); d = 8.0 - 5.6 * min(1, t / 1.6) ** 0.7 - 0.0; h = 2.2 - 1.8 * min(1, t / 1.6)
+        return Vector((math.cos(a) * d, math.sin(a) * d, h))
+    u = min(1, (t - 14.3) / 3.0); a = R(CAMA(t)); d = 2.6 + 1.2 * u; h = 1.6 + 0.6 * u
+    return Vector((math.cos(a) * d, math.sin(a) * d, h))
+def CAMZ(t, base):                     # near the end the camera stops above the trees and she drops away from it
+    if t < 16.8: return base
+    lo = 32.5; return max(base, lo) if t > 17.6 else base + (max(base, lo) - base) * (t - 16.8) / 0.8
+K = []
+for k in range(0, int(T1 * 10) + 1):
+    t = k / 10
+    if 6.8 < t < 14.25: continue
+    hz = HEAD(t); cp = hz + OFF(t); cp.z = CAMZ(t, cp.z)
+    aim = hz.copy() if t < 17.6 else hz.lerp(Vector((0.4, 0.3, 24.0)), min(1, (t - 17.6) / 0.6))
+    lens = 20 if t < 0.2 else (26 if t < 7 else 24)
+    K.append((t, cp, aim, hz, lens, 4.0))
+cam, E = camera(); cam_keys(cam, E, K)
+# lightning: a bolt behind her as the camera sees it, the clouds lit up
+def campos(t): hz = HEAD(t); return hz + OFF(t)
+for tb, seed in ((3.55, 3), (5.4, 7)):
+    hz = HEAD(tb); dv = (hz - campos(tb)); dv.z = 0; dv.normalize(); far = hz + dv * 42 + Vector((dv.y, -dv.x, 0)) * (12 if seed == 3 else -16)
+    bolt(f"bolt{seed}", far + Vector((0, 0, 70)), far + Vector((0, 0, -90)), tb, 0.18, seed)
+    flash(far + Vector((0, 0, 10)), tb, energy=4.0e7, col=(0.8, 0.86, 1.0), dur=0.35, size=6)
+# break-up: pieces of the plane falling with her, well away from the lens
+alu = M_("debrisalu", (0.7, 0.71, 0.74), 0.4, 0.8)
+random.seed(9)
+for k in range(7):
+    a = random.uniform(0, 2 * math.pi); d = random.uniform(6, 11); dz = random.uniform(-4, 6)
+    o = box(f"piece{k}", (0, 0, 0), (random.uniform(0.6, 1.8), 0.04, random.uniform(0.4, 1.0)), alu)
+    sp = Vector((random.uniform(-2, 2), random.uniform(-2, 2), random.uniform(-2, 2)))
+    for t in [14.3 + j * 0.1 for j in range(44)]:
+        o.location = Vector((math.cos(a) * d, math.sin(a) * d, Z(min(t, LAND - 0.3)) + dz + (t - 14.3) * 0.8)); o.rotation_euler = sp * (t - 14.3)
+        o.keyframe_insert("location", frame=F(t)); o.keyframe_insert("rotation_euler", frame=F(t))
+    key_vis(o, 14.3, 18.0)
+# the landing: leaves and twigs burst up, the camera jolts
+debris(Vector((0.2, 0.1, 27.5)), LAND, n=26, speed=5.0, dirv=(0, 0, 1), col=(0.1, 0.25, 0.06), life=1.0, size=0.12)
+shake(E, 3.5, 4.2, 0.05); shake(E, 14.3, 16.0, 0.06); shake(E, LAND - 0.05, LAND + 0.4, 0.12)
+planned(17.8, 18.65)    # she drops into the leaves
+finalize(cam, E, "A", samples=8, res=(288, 512), exposure=0.2)
