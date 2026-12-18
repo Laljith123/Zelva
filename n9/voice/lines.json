@@ -1,0 +1,168 @@
+{
+ "title": "Single episode: the scrap sale (true story, 1925)",
+ "model_id": "sonic-3.6",
+ "language": "en",
+ "how_it_works": "The voices workflow makes one MP3 per line with Cartesia into n9/voice/mp3. The render fits each line into its slot ('start' and 'len' in seconds), sped up a little only if it runs long, so the animation timing never changes. 'ph' is the phoneme spelling for the lip sync. An empty voice_id means: search the Cartesia library with 'search' and 'gender' and take the first voice no other character uses.",
+ "characters": {
+  "host": {
+   "voice_id": "",
+   "name": "Leo",
+   "search": "Leo",
+   "gender": "masculine",
+   "spk": "nar",
+   "kokoro": "am_michael",
+   "speed": 1.12,
+   "note": "emotive storyteller, like a friend telling a crazy true story; grinning on the twists"
+  },
+  "conman": {
+   "voice_id": "",
+   "search": "smooth",
+   "gender": "masculine",
+   "spk": "conman",
+   "kokoro": "bm_george",
+   "speed": 1.0,
+   "note": "smooth, charming, quietly confident; a hint of a European accent"
+  },
+  "dealer": {
+   "voice_id": "",
+   "search": "french",
+   "gender": "masculine",
+   "spk": "dealer",
+   "kokoro": "bm_lewis",
+   "speed": 1.0,
+   "note": "a nervous, eager businessman"
+  }
+ },
+ "lines": [
+  {
+   "part": 1,
+   "id": "a01",
+   "character": "host",
+   "emotion": "anticipation",
+   "text": "Paris, 1925. This man is about to sell the Eiffel Tower.",
+   "ph": "pˈæɹɪs, nˈaɪntiːnhˈʌndɹɪd twˈɛnti fˈaɪv. ðɪs mˈæn ɪz ɐbˌaʊt tə sˈɛl ðɪ ˈaɪfəl tˈaʊɚ.",
+   "start": 0.25,
+   "len": 4.75
+  },
+  {
+   "part": 1,
+   "id": "a02",
+   "character": "host",
+   "emotion": "amused",
+   "text": "Small problem... it isn't his.",
+   "ph": "smˈɔːl pɹˈɑːbləm... ɪɾ ˌɪzənt hˈɪz.",
+   "start": 5.2,
+   "len": 2.1
+  },
+  {
+   "part": 1,
+   "id": "a03",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "He's a con man. And today's paper gave him an idea: the tower is rusting, and Paris can't afford it.",
+   "ph": "hiːz ɐ kˈɑːn mˈæn. ænd tədˈeɪz pˈeɪpɚ ɡˈeɪv hˌɪm ɐn aɪdˈiə: ðə tˈaʊɚɹ ɪz ɹˈʌstɪŋ, ænd pˈæɹɪs kˈænt ɐfˈɔːɹd ɪt.",
+   "start": 7.5,
+   "len": 6.2
+  },
+  {
+   "part": 1,
+   "id": "a04",
+   "character": "host",
+   "emotion": "excited",
+   "text": "So he fakes government letters, books a fancy hotel, and invites the city's top scrap dealers.",
+   "ph": "sˌoʊ hiː fˈeɪks ɡˈʌvɚnmənt lˈɛɾɚz, bˈʊks ɐ fˈænsi hoʊtˈɛl, ænd ɪnvˈaɪts ðə sˈɪɾiz tˈɑːp skɹˈæp dˈiːlɚz.",
+   "start": 14.0,
+   "len": 5.7
+  },
+  {
+   "part": 1,
+   "id": "a05",
+   "character": "conman",
+   "emotion": "calm",
+   "text": "Gentlemen. The city is selling the tower, for scrap. Not a word to anyone.",
+   "ph": "dʒˈɛntəlmən. ðə sˈɪɾi ɪz sˈɛlɪŋ ðə tˈaʊɚ, fɔːɹ skɹˈæp. nˌɑːɾə wˈɜːd tʊ ˈɛnɪwˌʌn.",
+   "start": 19.9,
+   "len": 4.8
+  },
+  {
+   "part": 1,
+   "id": "a06",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "One dealer wants it badly. But he has doubts.",
+   "ph": "wˈʌn dˈiːlɚ wˈɔnts ɪt bˈædli. bˌʌt hiː hɐz dˈaʊts.",
+   "start": 24.9,
+   "len": 2.65
+  },
+  {
+   "part": 1,
+   "id": "a07",
+   "character": "dealer",
+   "emotion": "curious",
+   "text": "Why all the secrecy?",
+   "ph": "wˌaɪ ˈɔːl ðə sˈiːkɹᵻsi?",
+   "start": 27.7,
+   "len": 1.35
+  },
+  {
+   "part": 1,
+   "id": "a08",
+   "character": "host",
+   "emotion": "surprised",
+   "text": "So the con man does something crazy. He asks for a bribe.",
+   "ph": "sˌoʊ ðə kˈɑːn mˈæn dˈʌz sˈʌmθɪŋ kɹˈeɪzi. hiː ˈæsks fɚɹə bɹˈaɪb.",
+   "start": 29.5,
+   "len": 3.4
+  },
+  {
+   "part": 1,
+   "id": "a09",
+   "character": "conman",
+   "emotion": "calm",
+   "text": "A man in my position... earns so little.",
+   "ph": "ɐ mˈæn ɪn maɪ pəzˈɪʃən... ˈɜːnz sˌoʊ lˈɪɾəl.",
+   "start": 33.05,
+   "len": 2.7
+  },
+  {
+   "part": 1,
+   "id": "a10",
+   "character": "host",
+   "emotion": "excited",
+   "text": "And that's what sells it. Only a real official would dare. The dealer pays, in cash.",
+   "ph": "ænd ðæts wʌt sˈɛlz ɪt. ˈoʊnli ɐ ɹˈiːəl əfˈɪʃəl wʊd dˈɛɹ. ðə dˈiːlɚ pˈeɪz, ɪn kˈæʃ.",
+   "start": 35.9,
+   "len": 4.9
+  },
+  {
+   "part": 1,
+   "id": "a11",
+   "character": "host",
+   "emotion": "excited",
+   "text": "An hour later, the con man is on a train out of France.",
+   "ph": "ɐn ˈaʊɚ lˈeɪɾɚ, ðə kˈɑːn mˈæn ɪz ˌɔn ɐ tɹˈeɪn ˌaʊɾəv fɹˈæns.",
+   "start": 41.1,
+   "len": 3.3
+  },
+  {
+   "part": 1,
+   "id": "a12",
+   "character": "host",
+   "emotion": "amused",
+   "text": "And the dealer? Too embarrassed to tell the police.",
+   "ph": "ænd ðə dˈiːlɚ? tˈuː ɛmbˈæɹəst tə tˈɛl ðə pəlˈiːs.",
+   "start": 44.7,
+   "len": 2.75
+  },
+  {
+   "part": 1,
+   "id": "a13",
+   "character": "host",
+   "emotion": "amazed",
+   "text": "So a month later... the con man comes back. To sell the Eiffel Tower. Again.",
+   "ph": "sˌoʊ ɐ mˈʌnθ lˈeɪɾɚ... ðə kˈɑːn mˈæn kˈʌmz bˈæk. tə sˈɛl ðɪ ˈaɪfəl tˈaʊɚ. ɐɡˈɛn.",
+   "start": 47.7,
+   "len": 4.55
+  }
+ ]
+}
