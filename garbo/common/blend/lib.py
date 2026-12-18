@@ -345,7 +345,7 @@ def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - 
                 if hd.z > 0 and 0.02 < hd.x < 0.98 and -0.1 < hd.y < 1.05: SEEN.add(f)
                 # how far from the middle each head sits (a head only half in at the side is not a shot of it)
                 hm = w2c(s, cam, o.location + Vector((0, 0, 1.6 * c["scale"])))
-                if f in ON and hm.z > 0 and -0.1 < hm.y < 1.1 and -0.2 < hm.x < 1.2: SIDE.setdefault(f, []).append(abs(hm.x - 0.5))
+                if f in ON and hm.z > 0 and -0.1 < hm.y < 1.1 and -0.2 < hm.x < 1.2: SIDE.setdefault(f, []).append((abs(hm.x - 0.5), hm.y))
                 if f in ON and near < NEAR * c["scale"] and md.z > 0 and -0.6 < md.x < 1.6: NEARL.setdefault(c["name"], []).append((f, round(near, 2)))
                 # a head must not fill the screen or be cut off by the top edge while it is the subject
                 hc = o.location + Vector((0, 0, 1.6 * c["scale"])); hcv = w2c(s, cam, hc); hrv = w2c(s, cam, hc + right * 0.34 * c["scale"])
@@ -369,13 +369,13 @@ def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - 
                 else: runs.append([f_, f_])
             runs = [r for r in runs if r[1] - r[0] + 1 >= 4]
             if runs: print(f"Error: camera sweeps close past {n_} (under {NEAR} m): " + ", ".join(f"{a}-{b}" for a, b in runs))
-        # every shot keeps its subject in frame: the best-placed head must not sit only half in at a side edge
-        edge = sorted(f for f in ON if f in SIDE and min(SIDE[f]) > 0.42 and f not in EDGE_OK); runs = []
+        # every shot keeps its subject in frame: the best-placed head must not sit only half in at a side edge or poke up from the bottom (Part 2 card wall)
+        edge = sorted(f for f in ON if f in SIDE and not any(dx <= 0.42 and y >= 0.1 for dx, y in SIDE[f]) and f not in EDGE_OK); runs = []   # no head well in frame: all at a side or poking up from the bottom
         for f_ in edge:
             if runs and f_ - runs[-1][1] <= 2: runs[-1][1] = f_
             else: runs.append([f_, f_])
         for a, b in runs:
-            if b - a + 1 >= 0.6 * FPS: print(f"Error: the only head in shot is cut by the side edge for {(b - a + 1) / FPS:.1f} s, frames {a}-{b}")
+            if b - a + 1 >= 0.6 * FPS: print(f"Error: the only head in shot is cut by the side or bottom edge for {(b - a + 1) / FPS:.1f} s, frames {a}-{b}")
             elif b - a + 1 >= 8: print(f"note: head at the side edge briefly, frames {a}-{b}")
         for n_, L in CLOSE.items(): print(f"Error: camera too close to {n_} ({len(L)} frames, from frame {L[0][0]} to {L[-1][0]}, nearest {min(d for _, d in L)} m)")
         gap = [f for f in range(s.frame_start, s.frame_end + 1) if f in ON and f not in SEEN]; run = []

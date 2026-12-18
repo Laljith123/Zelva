@@ -18,10 +18,10 @@ JH = Vector((-0.45, 0.4, 1.58)); BH = Vector((0.6, 0.45, 1.6)); CH = Vector((-0.
 cam, E = camera()
 cam_keys(cam, E, [
     (0.0, (0.1, -0.85, 1.5), CH + Vector((0.05, 0, 0.1)), CH, 30, 2.4),           # the Iron Cross in his hand, wide enough that his whole head fits
-    (2.6, (-0.2, -0.9, 1.55), JH + Vector((0, 0, -0.25)), JH, 30, 2.6),
-    (5.6, (-0.3, -0.6, 1.56), JH, JH, 36, 2.6),                                                             # 'For me? How kind.'
+    (2.6, (-0.2, -0.9, 1.55), JH + Vector((0, 0, -0.25)), JH, 24, 2.6),
+    (5.6, (-0.35, -1.0, 1.58), JH, JH, 26, 2.6),                                                             # 'For me? How kind.'
     (7.4, (0.25, -1.6, 1.65), Vector((0.1, 0.45, 1.35)), JH, 26, 3.2),                                      # the British officer steps up
-    (9.6, (0.0, -0.7, 1.45), Vector((-0.4, 0.4, 1.25)), Vector((-0.4, 0.4, 1.25)), 34, 2.4),               # a medal pinned on
+    (9.6, (0.05, -0.95, 1.5), Vector((-0.4, 0.4, 1.3)), Vector((-0.4, 0.4, 1.25)), 26, 2.4),               # a medal pinned on
     (11.2, (0.6, -2.2, 1.75), Vector((0.4, 0.9, 1.4)), JH, 24, 4.0),                                        # both sides of the war
     (12.8, (0.7, -2.5, 1.8), Vector((0.4, 0.9, 1.4)), JH, 22, 4.5),
 ])
