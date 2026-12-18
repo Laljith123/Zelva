@@ -77,8 +77,8 @@ TRACKS.push({ name: 'dealer_B', outfit: CAST.dealer, t0: 29.3, t1: 41.0, speaker
 // ================================================================== R: the night train
 TRACKS.push({ name: 'con_R', outfit: CAST.con, t0: 41.0, t1: 44.6, speaker: null, plan: P.R.con_R, blinkSeed: 5, seed: 2,
   keys: [
-    [41.0, mix(f('delight', { look: 0.4, gx: 0.6, smile: 0.7 }), H([2, -12, 1], [-14, -8, 1]), SEAT)],   // counting the notes, grinning
-    [42.3, mix(f('sly', { look: 0.5, gx: 0.7, smile: 0.6 }), H([2, -12, 1], [-6, 38, 1])), 0.35],        // tips his hat to us
+    [41.0, mix(f('joy', { look: 0.2, gx: 0.3, smile: 0.9, teeth: 1 }), H([2, -12, 1], [-14, -8, 1]), SEAT)],   // counting the notes, grinning
+    [42.3, mix(f('delight', { look: 0.4, gx: 0.6, smile: 0.8 }), H([2, -12, 1], [-6, 38, 1])), 0.35],        // tips his hat to us
     [43.4, mix(f('smirk', { look: 0.5, gx: 0.7 }), H([2, -12, 1], [-14, -8, 1])), 0.4],
   ] });
 
