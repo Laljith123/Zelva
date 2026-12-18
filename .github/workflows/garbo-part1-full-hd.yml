@@ -12,7 +12,7 @@ on:
     inputs:
       tag:
         description: Release tag to publish (an existing release with this tag gets its files replaced)
-        default: p1-v2
+        default: p1-v3
       samples:
         description: Render samples per pixel (higher is cleaner and slower)
         default: '8'
