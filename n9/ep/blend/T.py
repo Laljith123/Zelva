@@ -28,8 +28,8 @@ cam_keys(cam, E, [
     (8.6, (-0.6, -1.45, 1.25), HD + Vector((-0.15, 0.2, -0.2)), HD, 26, 3.2),
     (9.7, (-0.62, -0.62, 1.38), NEWS + Vector((-0.02, -0.02, 0)), NEWS, 32, 3.5),  # the paper: the tower is rusting
     (11.6, (-0.6, -0.58, 1.32), NEWS + Vector((-0.02, 0.0, 0)), NEWS, 34, 3.5),
-    (12.6, (-0.6, -1.9, 0.95), HD + Vector((-0.25, 3.0, 0.5)), HD, 22, 6.0),     # he looks up at the tower
-    (13.9, (-0.7, -2.5, 0.8), HD + Vector((-0.4, 8.0, 3.0)), HD, 20, 8.0),
+    (12.6, (-1.05, -1.9, 0.95), HD + Vector((0.45, 3.0, 0.5)), HD, 22, 6.0),     # he looks up at the tower
+    (13.9, (-1.3, -2.5, 0.8), HD + Vector((0.9, 8.0, 3.0)), HD, 20, 8.0),
 ])
 planned(0.0, 1.6)        # the tower first, the man at the foot of the frame
 planned(9.3, 12.8)       # the newspaper insert and the move back up from it
