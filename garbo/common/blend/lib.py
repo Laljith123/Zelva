@@ -144,6 +144,10 @@ def smoke(loc, size, col=(0.6, 0.6, 0.6), alpha=0.6, drift=(0, 0, 0.3), emitc=No
 
 # ------------------------------------------------------------------ characters as cards
 CARDS = []; CLOSE = {}; SEEN = set(); BIG = {}   # PLAN checks: camera too near a character, stretches with nobody in shot
+SIDE = {}; NEARL = {}; EDGE_OK = set(); NEAR = 1.0   # stricter framing checks: heads at the side edge, sweeps close past a character
+def planned(t0, t1):
+    """mark a planned prop or set shot (no head needed) so the framing checks skip it"""
+    EDGE_OK.update(range(F(t0), F(t1) + 1))
 def card(track, loc=None, path=None, emis=0.55, scale=None, z_lift=0.0, t0=None, t1=None):
     if PLAN:
         s = scale; f0, f1 = F(t0), F(t1)
@@ -315,6 +319,7 @@ def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - 
                 sm["_q"] = qq.copy(); o.rotation_quaternion = qq; o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_quaternion", frame=f); o.keyframe_insert("scale", frame=f)
     if PLAN:
         out = {}
+        s.render.resolution_x, s.render.resolution_y = res   # check framing in the real portrait shape (the default is landscape)
         # the checks count only frames where this scene is on screen (a scene can be cut in two around another)
         try:
             sys.path.insert(0, CJ + "/audio"); from timeline import SEG
@@ -338,6 +343,10 @@ def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - 
                 md = w2c(s, cam, o.location + Vector((0, 0, 0.9 * c["scale"])))
                 if f in ON and near < 0.6 * c["scale"] and md.z > 0 and -0.6 < md.x < 1.6: CLOSE.setdefault(c["name"], []).append((f, round(near, 2)))
                 if hd.z > 0 and 0.02 < hd.x < 0.98 and -0.1 < hd.y < 1.05: SEEN.add(f)
+                # how far from the middle each head sits (a head only half in at the side is not a shot of it)
+                hm = w2c(s, cam, o.location + Vector((0, 0, 1.6 * c["scale"])))
+                if f in ON and hm.z > 0 and -0.1 < hm.y < 1.1 and -0.2 < hm.x < 1.2: SIDE.setdefault(f, []).append(abs(hm.x - 0.5))
+                if f in ON and near < NEAR * c["scale"] and md.z > 0 and -0.6 < md.x < 1.6: NEARL.setdefault(c["name"], []).append((f, round(near, 2)))
                 # a head must not fill the screen or be cut off by the top edge while it is the subject
                 hc = o.location + Vector((0, 0, 1.6 * c["scale"])); hcv = w2c(s, cam, hc); hrv = w2c(s, cam, hc + right * 0.34 * c["scale"])
                 if f in ON and hcv.z > 0 and 0.15 < hcv.x < 0.85 and (abs(hrv.x - hcv.x) * 2 > 0.92 or (hcv.y + abs(hrv.x - hcv.x) * 9 / 16 > 1.0 and hcv.y < 1.0)): BIG.setdefault(c["name"], []).append(f)
@@ -352,11 +361,27 @@ def finalize(cam, E, name, samples=8, res=(432, 768), exposure=0.0, look="AgX - 
             long_ = [r for r in runs if r[1] - r[0] + 1 >= 12]     # a flash shorter than about 0.25 s inside a camera move is only noted
             if long_: print(f"Error: {n_}'s head fills the screen or is cut by the top edge ({len(L)} frames: " + ", ".join(f"{a}-{b}" for a, b in long_) + ")")
             if len(long_) < len(runs): print(f"note: {n_}'s head brushes the edge briefly in a camera move: " + ", ".join(f"{a}-{b}" for a, b in runs if [a, b] not in long_))
+        # a camera move that sweeps past a character closer than about a metre smears them across the lens
+        for n_, L in NEARL.items():
+            runs = []
+            for f_, d_ in L:
+                if runs and f_ - runs[-1][1] <= 2: runs[-1][1] = f_
+                else: runs.append([f_, f_])
+            runs = [r for r in runs if r[1] - r[0] + 1 >= 4]
+            if runs: print(f"Error: camera sweeps close past {n_} (under {NEAR} m): " + ", ".join(f"{a}-{b}" for a, b in runs))
+        # every shot keeps its subject in frame: the best-placed head must not sit only half in at a side edge
+        edge = sorted(f for f in ON if f in SIDE and min(SIDE[f]) > 0.42 and f not in EDGE_OK); runs = []
+        for f_ in edge:
+            if runs and f_ - runs[-1][1] <= 2: runs[-1][1] = f_
+            else: runs.append([f_, f_])
+        for a, b in runs:
+            if b - a + 1 >= 0.6 * FPS: print(f"Error: the only head in shot is cut by the side edge for {(b - a + 1) / FPS:.1f} s, frames {a}-{b}")
+            elif b - a + 1 >= 8: print(f"note: head at the side edge briefly, frames {a}-{b}")
         for n_, L in CLOSE.items(): print(f"Error: camera too close to {n_} ({len(L)} frames, from frame {L[0][0]} to {L[-1][0]}, nearest {min(d for _, d in L)} m)")
         gap = [f for f in range(s.frame_start, s.frame_end + 1) if f in ON and f not in SEEN]; run = []
         for f in gap + [None]:
             if run and (f is None or f != run[-1] + 1):
-                if len(run) >= 2 * FPS: print(f"note: no character's head in shot for {len(run) / FPS:.1f} s, frames {run[0]}-{run[-1]} (fine only for a planned prop or set shot)")
+                if len(run) >= FPS and not set(run) <= EDGE_OK: print(f"note: no character's head in shot for {len(run) / FPS:.1f} s, frames {run[0]}-{run[-1]} (fine only for a planned prop or set shot)")
                 run = []
             if f is not None: run.append(f)
         if not os.environ.get("STILLS"): return
