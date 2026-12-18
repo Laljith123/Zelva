@@ -10,6 +10,7 @@ import json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 only = set(sys.argv[2:])
+PART = os.environ.get('PART', '').strip()   # make only this part's lines (empty: every part)
 doc = json.load(open(os.path.join(HERE, 'lines.json')))
 KEY = os.environ.get('CARTESIA_API_KEY', '').strip()
 if not KEY:
@@ -32,7 +33,9 @@ for name, c in doc['characters'].items():
         query = {'limit': 50, 'language': doc.get('language', 'en')}
         if c.get('gender'): query['gender'] = c['gender']
         if q: query['q'] = q
-        v = next((v for v in get_voices(query) if v['id'] not in used), None)
+        found = [v for v in get_voices(query) if v['id'] not in used]
+        # a voice asked for by name wins over the first match (e.g. an emotive voice for the narrator)
+        v = next((v for v in found if c.get('name') and v.get('name', '').strip().lower() == c['name'].lower()), None) or next(iter(found), None)
         if v: break
     if not v:   # every match is taken: share one rather than stop
         v = next(iter(get_voices({'limit': 50, 'language': doc.get('language', 'en'), **({'gender': c['gender']} if c.get('gender') else {})})), None)
@@ -60,10 +63,14 @@ def tts(ln):
     body = {'model_id': doc['model_id'], 'transcript': ln['text'], 'language': doc['language'],
             'voice': {'id': doc['characters'][ln['character']]['voice_id']},
             'output_format': {'container': 'mp3', 'sample_rate': 44100, 'bit_rate': 192000}}
-    if ln.get('emotion') and ln['emotion'] != 'neutral':
-        code, data = post(dict(body, generation_config={'emotion': ln['emotion']}))
+    gc = {}
+    speed = ln.get('speed', doc['characters'][ln['character']].get('speed'))
+    if speed: gc['speed'] = speed
+    if ln.get('emotion') and ln['emotion'] != 'neutral': gc['emotion'] = ln['emotion']
+    if gc:
+        code, data = post(dict(body, generation_config=gc))
         if code == 200: return data
-        print(f"  ({ln['id']}: Cartesia did not take emotion '{ln['emotion']}' ({code}), making it plain)", flush=True)
+        print(f"  ({ln['id']}: Cartesia did not take {gc} ({code}), making it plain)", flush=True)
     code, data = post(body)
     if code != 200: sys.exit(f"Cartesia said {code} for line {ln['id']}: {data}")
     return data
@@ -75,6 +82,7 @@ def dur(p):
 for ln in doc['lines']:
     dst = os.path.join(out, ln['id'] + '.mp3')
     if only and ln['id'] not in only: continue
+    if PART and str(ln['part']) != PART: continue
     audio = tts(ln)
     if not audio or len(audio) < 1000: sys.exit(f"Cartesia sent no audio for line {ln['id']}.")
     open(dst, 'wb').write(audio)

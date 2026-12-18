@@ -7,8 +7,12 @@ name: Make voices (all three parts)
 on:
   workflow_dispatch:
     inputs:
+      part:
+        description: 'Make the voices of this part only (1, 2 or 3). Leave empty for every part.'
+        required: false
+        default: '1'
       lines:
-        description: 'Only remake these line ids (space separated, e.g. "1n3 2j1"). Leave empty to make all 41.'
+        description: 'Only remake these line ids (space separated). Leave empty to make every line of the part.'
         required: false
         default: ''
 
@@ -31,11 +35,12 @@ jobs:
         env:
           CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
           ONLY: ${{ github.event.inputs.lines }}
+          PART: ${{ github.event.inputs.part }}
         run: |
           set -o pipefail
           python3 garbo/voice/cartesia.py garbo/voice/mp3 $ONLY | tee log.txt
-          n=$(ls garbo/voice/mp3/*.mp3 | wc -l); echo "$n of 41 voice files"
-          { echo '### Voices'; echo "$n of 41 voice files"; echo '```'; cat log.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          n=$(ls garbo/voice/mp3/*.mp3 | wc -l); echo "$n voice files in the folder"
+          { echo '### Voices'; echo "$n voice files in the folder"; echo '```'; cat log.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Keep a copy as a download
         uses: actions/upload-artifact@v4
         with:
@@ -47,6 +52,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add garbo/voice/mp3
           git diff --cached --quiet && { echo "Nothing new to commit."; exit 0; }
-          git commit -m "Add Garbo Cartesia voices (Parts 1 to 3)"
+          git commit -m "Add voices"
           for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
           exit 1

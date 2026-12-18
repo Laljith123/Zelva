@@ -1,9 +1,19 @@
 {
- "title": "Garbo: the spy who invented an army (Parts 1 to 3)",
+ "title": "Episode 1 remade (Dec 18): hook first, faster, human narration",
  "model_id": "sonic-3.6",
  "language": "en",
  "how_it_works": "The 'Garbo series' workflow makes one MP3 per line with Cartesia, fits each one into its slot ('start' and 'len' in seconds of its part, sped up a little if it runs long) and builds all three parts from them in the same run. 'ph' is the phoneme spelling used for the lip sync. If a character's voice_id is empty, the workflow searches your Cartesia voice library with 'search' and 'gender' and takes the first voice no other character uses. Put a voice id in voice_id to choose a voice yourself.",
  "characters": {
+  "host": {
+   "voice_id": "",
+   "name": "Leo",
+   "search": "Leo",
+   "gender": "masculine",
+   "spk": "nar",
+   "kokoro": "am_michael",
+   "speed": 1.08,
+   "note": "Episode 1 remake: an emotive Cartesia voice (Leo), told like a friend sharing a crazy true story"
+  },
   "narrator": {
    "voice_id": "5568a7df-e5ab-4442-9fae-2e9ba1b15ad8",
    "voice_name": "Quentin",
@@ -12,209 +22,196 @@
    "note": "warm storyteller (same narrator as the other shorts)"
   },
   "juan": {
-   "voice_id": "",
+   "voice_id": "47c38ca4-5f35-497b-b1a3-415245fb35e1",
    "search": "spanish",
    "gender": "masculine",
    "spk": "juan",
    "kokoro": "em_alex",
-   "note": "Juan Pujol Garcia, Spanish, sly and charming"
+   "note": "Juan Pujol Garcia, Spanish, sly and charming",
+   "voice_name": "Daniel"
   },
   "clerk": {
-   "voice_id": "",
+   "voice_id": "ef191366-f52f-447a-a398-ed8c0f2943a1",
    "search": "british",
    "gender": "masculine",
    "spk": "clerk",
    "kokoro": "bm_george",
-   "note": "British embassy clerk, Madrid 1941, stiff"
+   "note": "British embassy clerk, Madrid 1941, stiff",
+   "voice_name": "Archie"
   },
   "federico": {
-   "voice_id": "",
+   "voice_id": "30894953-bcce-41fe-892c-15ce19c843ff",
    "search": "german",
    "gender": "masculine",
    "spk": "federico",
    "kokoro": "am_onyx",
-   "note": "German spymaster, cold"
+   "note": "German spymaster, cold",
+   "voice_name": "Parker"
   },
   "officer": {
-   "voice_id": "",
+   "voice_id": "68fb6747-b6ea-4c44-a18e-4e29921424d3",
    "search": "deep",
    "gender": "masculine",
    "spk": "officer",
    "kokoro": "am_eric",
-   "note": "German officer in Berlin, pleased"
+   "note": "German officer in Berlin, pleased",
+   "voice_name": "Derek"
   },
   "harris": {
-   "voice_id": "",
+   "voice_id": "b24f41fd-00a3-4cd8-992a-a0c9f13f3ef1",
    "search": "british",
    "gender": "masculine",
    "spk": "harris",
    "kokoro": "bm_lewis",
-   "note": "Tomas Harris, MI5 handler, delighted"
+   "note": "Tomas Harris, MI5 handler, delighted",
+   "voice_name": "Clive"
   },
   "west": {
-   "voice_id": "",
+   "voice_id": "8c254787-4eb4-4577-bd3d-fb3c273baea2",
    "search": "british",
    "gender": "masculine",
    "spk": "west",
    "kokoro": "bm_fable",
-   "note": "Nigel West, British writer, 1984, amazed"
+   "note": "Nigel West, British writer, 1984, amazed",
+   "voice_name": "Rowan"
   }
  },
  "lines": [
   {
    "part": 1,
-   "id": "1n1",
-   "character": "narrator",
-   "emotion": "mysterious",
-   "gap": 0.45,
-   "text": "Madrid, nineteen forty-one. A Spanish chicken farmer offers to spy on Hitler... for the British.",
-   "start": 0.45,
-   "len": 6.76,
-   "ph": "mədɹˈɪd, nˈaɪntiːn fˈɔːɹɾiwˌʌn. ɐ spˈænɪʃ tʃˈɪkɪn fˈɑːɹmɚɹ ˈɔfɚz tə spˈaɪ ˌɔn hˈɪtlɚ... fɚðə bɹˈɪɾɪʃ."
+   "id": "1e01",
+   "character": "host",
+   "emotion": "anticipation",
+   "gap": 0.25,
+   "text": "Hitler himself signed off on this man's Iron Cross."
   },
   {
    "part": 1,
-   "id": "1c1",
-   "character": "clerk",
-   "emotion": "neutral",
-   "text": "We are not interested. Good day.",
-   "start": 7.46,
-   "len": 2.57,
-   "ph": "wiː ɑːɹ nˌɑːt ˈɪntɹɛstᵻd. ɡˈʊd dˈeɪ."
+   "id": "1e02",
+   "character": "host",
+   "emotion": "amazed",
+   "gap": 0.2,
+   "text": "And the King of England gave him a medal too. Same war. Same man!"
   },
   {
    "part": 1,
-   "id": "1n2",
-   "character": "narrator",
-   "emotion": "mysterious",
-   "text": "He tries three times. Three times, they say no.",
-   "start": 10.28,
-   "len": 3.27,
-   "ph": "hiː tɹˈaɪz θɹˈiː tˈaɪmz. θɹˈiː tˈaɪmz, ðeɪ sˈeɪ nˈoʊ."
+   "id": "1e03",
+   "character": "host",
+   "emotion": "curious",
+   "gap": 0.3,
+   "text": "How? Madrid, 1941. A Spanish poultry farmer walks into the British embassy."
   },
   {
    "part": 1,
-   "id": "1n3",
-   "character": "narrator",
+   "id": "1e04",
+   "character": "juan",
    "emotion": "determined",
-   "gap": 0.7,
-   "text": "So Juan Pujol has a crazier idea. He'll get the Nazis to hire him instead.",
-   "start": 14.25,
-   "len": 5.81,
-   "ph": "sˌoʊ hwˈɑːn pjˈuːdʒɑːl hɐz ɐ kɹˈeɪziɚɹ aɪdˈiə. hiːl ɡɛt ðə nˈɑːtsɪz tə hˈaɪɚ hˌɪm ɪnstˈɛd."
+   "gap": 0.15,
+   "text": "I want to spy on the Nazis. For you."
   },
   {
    "part": 1,
-   "id": "1n4",
-   "character": "narrator",
+   "id": "1e05",
+   "character": "clerk",
+   "emotion": "contempt",
+   "gap": 0.1,
+   "text": "No. Good day."
+  },
+  {
+   "part": 1,
+   "id": "1e06",
+   "character": "host",
+   "emotion": "ironic",
+   "gap": 0.15,
+   "text": "He comes back. No. He comes back again. No!"
+  },
+  {
+   "part": 1,
+   "id": "1e07",
+   "character": "host",
+   "emotion": "determined",
+   "gap": 0.3,
+   "text": "So he flips the whole plan. If Britain won't hire him... the Nazis will."
+  },
+  {
+   "part": 1,
+   "id": "1e08",
+   "character": "host",
    "emotion": "mysterious",
-   "text": "With a fake diplomatic passport, he finds a German spymaster.",
-   "start": 20.31,
-   "len": 4.36,
-   "ph": "wɪð ɐ fˈeɪk dˌɪpləmˈæɾɪk pˈæspɔːɹt, hiː fˈaɪndz ɐ dʒˈɜːmən spˈaɪmæstɚ."
+   "gap": 0.2,
+   "text": "One fake diplomatic passport later, he's sitting with a German spymaster."
   },
   {
    "part": 1,
-   "id": "1f1",
+   "id": "1e09",
    "character": "federico",
    "emotion": "neutral",
-   "text": "You will go to London. You will be our eyes.",
-   "start": 24.92,
-   "len": 2.59,
-   "ph": "juː wɪl ɡˌoʊ tə lˈʌndən. juː wɪl biː ˌaʊɚɹ ˈaɪz."
+   "gap": 0.15,
+   "text": "You will go to London. You will be our eyes."
   },
   {
    "part": 1,
-   "id": "1n5",
-   "character": "narrator",
-   "emotion": "curious",
-   "text": "They give him invisible ink, a codebook... and six hundred pounds.",
-   "start": 27.76,
-   "len": 4.53,
-   "ph": "ðeɪ ɡˈɪv hˌɪm ɪnvˈɪzᵻbəl ˈɪŋk, ɐ kˈoʊdbʊk... ænd sˈɪks hˈʌndɹɪd pˈaʊndz."
-  },
-  {
-   "part": 1,
-   "id": "1n6",
-   "character": "narrator",
-   "emotion": "curious",
-   "gap": 0.7,
-   "text": "But Juan never goes to London. He goes to Lisbon.",
-   "start": 32.99,
-   "len": 3.4,
-   "ph": "bˌʌt hwˈɑːn nˈɛvɚ ɡoʊz tə lˈʌndən. hiː ɡoʊz tə lˈɪsbən."
-  },
-  {
-   "part": 1,
-   "id": "1j1",
-   "character": "juan",
+   "id": "1e10",
+   "character": "host",
    "emotion": "excited",
-   "text": "Why travel... when I can just make it up?",
-   "start": 36.64,
-   "len": 2.26,
-   "ph": "wˌaɪ tɹˈævəl... wˌɛn aɪ kæn dʒˈʌst mˌeɪk ɪɾ ˈʌp?"
+   "gap": 0.2,
+   "text": "Invisible ink. A codebook. Six hundred pounds. And Juan goes straight to... Lisbon."
   },
   {
    "part": 1,
-   "id": "1n7",
-   "character": "narrator",
-   "emotion": "curious",
-   "text": "With a guidebook and cinema newsreels, he invents spy reports from a country he's never seen.",
-   "start": 39.15,
-   "len": 6.06,
-   "ph": "wɪð ɐ ɡˈaɪdbʊk ænd sˈɪnəmə nˈuːzɹiːlz, hiː ɪnvˈɛnts spˈaɪ ɹᵻpˈɔːɹts fɹʌm ɐ kˈʌntɹi hiːz nˈɛvɚ sˈiːn."
+   "id": "1e11",
+   "character": "juan",
+   "emotion": "happy",
+   "gap": 0.15,
+   "text": "London? Why go... when I can just make it up?"
   },
   {
    "part": 1,
-   "id": "1n8",
-   "character": "narrator",
-   "emotion": "content",
-   "text": "Men in Glasgow, he reports, will do anything... for a litre of wine.",
-   "start": 45.46,
-   "len": 4.43,
-   "ph": "mˈɛn ɪn ɡlˈæzɡoʊ, hiː ɹᵻpˈɔːɹts, wɪl dˈuː ˈɛnɪθˌɪŋ... fɚɹə lˈiːɾɚɹ ʌv wˈaɪn."
+   "id": "1e12",
+   "character": "host",
+   "emotion": "amazed",
+   "gap": 0.25,
+   "text": "He's never even seen England! So he writes his spy reports from a tourist guide and cinema newsreels."
   },
   {
    "part": 1,
-   "id": "1n9",
-   "character": "narrator",
-   "emotion": "mysterious",
-   "gap": 0.7,
-   "text": "Berlin believes every word.",
-   "start": 50.59,
-   "len": 1.84,
-   "ph": "bɜːlˈɪn bᵻlˈiːvz ˈɛvɹi wˈɜːd."
+   "id": "1e13",
+   "character": "host",
+   "emotion": "ironic",
+   "gap": 0.2,
+   "text": "His man in Glasgow, he reports, will do anything for a litre of wine."
   },
   {
    "part": 1,
-   "id": "1o1",
+   "id": "1e14",
+   "character": "host",
+   "emotion": "sarcastic",
+   "gap": 0.15,
+   "text": "Nobody in Britain buys wine by the litre. Berlin doesn't notice."
+  },
+  {
+   "part": 1,
+   "id": "1e15",
    "character": "officer",
    "emotion": "excited",
-   "text": "Excellent! Agent Arabel is our best man in Britain.",
-   "start": 52.68,
-   "len": 3.11,
-   "ph": "ˈɛksələnt! ˈeɪdʒənt ˈæɹəbəl ɪz ˌaʊɚ bˈɛst mˈæn ɪn bɹˈɪtən."
+   "gap": 0.15,
+   "text": "Brilliant! Our best spy in Britain!"
   },
   {
    "part": 1,
-   "id": "1n10",
-   "character": "narrator",
-   "emotion": "mysterious",
-   "gap": 0.8,
-   "text": "They're so convincing, MI5 starts hunting a German spy... who isn't even in Britain.",
-   "start": 56.59,
-   "len": 6.35,
-   "ph": "ðeɪɚ sˌoʊ kənvˈɪnsɪŋ, ˌɛmˈaɪ fˈaɪv stˈɑːɹts hˈʌntɪŋ ɐ dʒˈɜːmən spˈaɪ... hˌuː ˌɪzənt ˈiːvən ɪn bɹˈɪtən."
+   "id": "1e16",
+   "character": "host",
+   "emotion": "surprised",
+   "gap": 0.25,
+   "text": "His fake reports are so good, MI5 launches a full spy hunt... for a man who isn't even in the country."
   },
   {
    "part": 1,
-   "id": "1n11",
-   "character": "narrator",
-   "emotion": "mysterious",
-   "text": "Now two secret services want Juan Pujol. And he's about to knock on the British door... one more time.",
-   "start": 63.19,
-   "len": 7.07,
-   "ph": "nˈaʊ tˈuː sˈiːkɹᵻt sˈɜːvɪsᵻz wˈɔnt hwˈɑːn pjˈuːdʒɑːl. ænd hiːz ɐbˌaʊt tə nˈɑːk ɔnðə bɹˈɪɾɪʃ dˈɔːɹ... wˈʌn mˈɔːɹ tˈaɪm."
+   "id": "1e17",
+   "character": "host",
+   "emotion": "anticipation",
+   "gap": 0.25,
+   "text": "Now both sides want Juan Pujol. And he's about to knock on Britain's door... one last time."
   },
   {
    "part": 2,
