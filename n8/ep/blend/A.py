@@ -76,17 +76,24 @@ for tb, seed in ((3.55, 3), (5.4, 7)):
     hz = HEAD(tb); dv = (hz - campos(tb)); dv.z = 0; dv.normalize(); far = hz + dv * 42 + Vector((dv.y, -dv.x, 0)) * (12 if seed == 3 else -16)
     bolt(f"bolt{seed}", far + Vector((0, 0, 70)), far + Vector((0, 0, -90)), tb, 0.18, seed)
     flash(far + Vector((0, 0, 10)), tb, energy=4.0e7, col=(0.8, 0.86, 1.0), dur=0.35, size=6)
-# break-up: pieces of the plane falling with her, well away from the lens
-alu = M_("debrisalu", (0.7, 0.71, 0.74), 0.4, 0.8)
+# break-up: pieces of the plane tumbling just behind her as the camera sees it (3-7 m past her, never between her and the lens),
+# drifting apart from her, so "the plane rips apart" is plain to see. World-fixed offsets, so the slow orbit gives parallax, not popping.
+alu = M_("debrisalu", (0.78, 0.79, 0.82), 0.35, 0.8)
+paint = M_("debrispaint", (0.75, 0.2, 0.15), 0.5, 0.2)
 random.seed(9)
-for k in range(7):
-    a = random.uniform(0, 2 * math.pi); d = random.uniform(6, 11); dz = random.uniform(-4, 6)
-    o = box(f"piece{k}", (0, 0, 0), (random.uniform(0.6, 1.8), 0.04, random.uniform(0.4, 1.0)), alu)
-    sp = Vector((random.uniform(-2, 2), random.uniform(-2, 2), random.uniform(-2, 2)))
-    for t in [14.3 + j * 0.1 for j in range(44)]:
-        o.location = Vector((math.cos(a) * d, math.sin(a) * d, Z(min(t, LAND - 0.3)) + dz + (t - 14.3) * 0.8)); o.rotation_euler = sp * (t - 14.3)
+for k in range(9):
+    tr = 14.6 + 0.35 * k                      # each piece is placed behind her as seen at its own moment
+    dv = HEAD(tr) - campos(tr); dv.z = 0; dv.normalize(); side = Vector((-dv.y, dv.x, 0))
+    d = random.uniform(3.2, 6.5); lat = random.uniform(-2.2, 2.2); dz = random.uniform(-1.6, 0.6)
+    size = (random.uniform(0.9, 2.2), 0.05, random.uniform(0.5, 1.2))
+    o = box(f"piece{k}", (0, 0, 0), size, paint if k % 3 == 0 else alu)
+    sp = Vector((random.uniform(-2.5, 2.5), random.uniform(-2.5, 2.5), random.uniform(-2.5, 2.5)))
+    drift = dv * random.uniform(0.3, 0.8) + side * (0.6 if lat > 0 else -0.6) + Vector((0, 0, random.uniform(0.6, 1.4)))
+    for j in range(45):
+        t = 14.3 + j * 0.1; base = GIRL(min(t, LAND)); base.z = 27.0 + 14.0 * (LAND - t)   # keeps falling into the canopy, no stop
+        o.location = base + dv * d + side * lat + Vector((0, 0, dz)) + drift * (t - 14.3); o.rotation_euler = sp * (t - 14.3)
         o.keyframe_insert("location", frame=F(t)); o.keyframe_insert("rotation_euler", frame=F(t))
-    key_vis(o, 14.3, 18.0)
+    key_vis(o, 14.3)
 # the landing: leaves and twigs burst up, the camera jolts
 debris(Vector((0.2, 0.1, 27.5)), LAND, n=26, speed=5.0, dirv=(0, 0, 1), col=(0.1, 0.25, 0.06), life=1.0, size=0.12)
 shake(E, 3.5, 4.2, 0.05); shake(E, 14.3, 16.0, 0.06); shake(E, LAND - 0.05, LAND + 0.4, 0.12)
