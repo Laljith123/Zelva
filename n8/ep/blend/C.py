@@ -19,11 +19,11 @@ cam, E = camera()
 cam_keys(cam, E, [
     (6.75, (0.05, -2.3, 1.62), Vector((0.95, 0.0, 1.0)), M, 22, 4.5),                       # the row: storm in the window, the three of them
     (8.4, (0.25, -2.15, 1.58), Vector((1.1, 0.0, 1.02)), G, 24, 4.0),
-    (10.3, (0.45, -2.05, 1.55), (G + M) / 2 + Vector((0, 0, -0.08)), G, 26, 3.5),           # seventeen, mother beside her
-    (11.4, (0.55, -2.0, 1.52), M + Vector((0.08, 0, -0.1)), M, 28, 3.2),                    # 'Now it's all over.'
-    (12.7, (0.6, -2.0, 1.52), M + Vector((0.18, 0, -0.1)), M, 28, 3.2),
-    (13.3, (0.8, -1.95, 1.5), (G + WIN) / 2 + Vector((0, 0, -0.05)), G, 26, 3.5),           # lightning: the window blazes
-    (14.3, (0.85, -1.9, 1.48), (G + WIN) / 2 + Vector((0, 0, -0.03)), G, 27, 3.5),
+    (10.3, (0.85, -2.1, 1.55), (G + M) / 2 + Vector((-0.15, 0, -0.08)), G, 21, 3.5),           # seventeen, mother beside her
+    (11.4, (0.85, -2.05, 1.52), M + Vector((-0.1, 0, -0.1)), M, 22, 3.2),                    # 'Now it's all over.'
+    (12.7, (0.9, -2.08, 1.52), M + Vector((-0.02, 0, -0.1)), M, 22, 3.2),
+    (13.3, (0.92, -2.1, 1.52), Vector((0.95, 0.0, 1.0)), G, 21, 3.5),           # lightning: the window blazes, all three in shot
+    (14.3, (0.95, -2.05, 1.5), Vector((0.97, 0.0, 1.0)), G, 21, 3.5),
 ])
 shake(E, 7.0, 12.9, 0.012); shake(E, 12.95, 14.3, 0.05, scale=1.0)
 finalize(cam, E, "C", samples=8, res=(288, 512), exposure=0.2)
