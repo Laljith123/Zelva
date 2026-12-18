@@ -11,7 +11,7 @@
    "gender": "masculine",
    "spk": "nar",
    "kokoro": "am_michael",
-   "speed": 1.08,
+   "speed": 1.15,
    "note": "Episode 1 remake: an emotive Cartesia voice (Leo), told like a friend sharing a crazy true story"
   },
   "narrator": {
@@ -83,7 +83,10 @@
    "character": "host",
    "emotion": "anticipation",
    "gap": 0.25,
-   "text": "Hitler himself signed off on this man's Iron Cross."
+   "text": "Hitler personally approved this man's Iron Cross.",
+   "start": 0.25,
+   "len": 2.8,
+   "ph": "hˈɪtlɚ pˈɜːsənəli ɐpɹˈuːvd ðɪs mˈænz ˈaɪɚn kɹˈɔs."
   },
   {
    "part": 1,
@@ -91,7 +94,10 @@
    "character": "host",
    "emotion": "amazed",
    "gap": 0.2,
-   "text": "And the King of England gave him a medal too. Same war. Same man!"
+   "text": "And the King of England gave him a medal too. Same war!",
+   "start": 3.25,
+   "len": 3.31,
+   "ph": "ænd ðə kˈɪŋ ʌv ˈɪŋɡlənd ɡˈeɪv hˌɪm ɐ mˈɛdəl tˈuː. sˈeɪm wˈɔːɹ!"
   },
   {
    "part": 1,
@@ -99,7 +105,10 @@
    "character": "host",
    "emotion": "curious",
    "gap": 0.3,
-   "text": "How? Madrid, 1941. A Spanish poultry farmer walks into the British embassy."
+   "text": "Madrid, 1941. A poultry farmer walks into the British embassy.",
+   "start": 6.86,
+   "len": 5.15,
+   "ph": "mədɹˈɪd, nˈaɪntiːnhˈʌndɹɪd fˈɔːɹɾi wˈʌn. ɐ pˈoʊltɹi fˈɑːɹmɚ wˈɔːks ˌɪntʊ ðə bɹˈɪɾɪʃ ˈɛmbəsi."
   },
   {
    "part": 1,
@@ -107,7 +116,10 @@
    "character": "juan",
    "emotion": "determined",
    "gap": 0.15,
-   "text": "I want to spy on the Nazis. For you."
+   "text": "I want to spy on the Nazis. For you.",
+   "start": 12.16,
+   "len": 2.15,
+   "ph": "aɪ wˈɔnt tə spˈaɪ ɔnðə nˈɑːtsɪz. fɔːɹ juː."
   },
   {
    "part": 1,
@@ -115,7 +127,10 @@
    "character": "clerk",
    "emotion": "contempt",
    "gap": 0.1,
-   "text": "No. Good day."
+   "text": "No.",
+   "start": 14.41,
+   "len": 0.75,
+   "ph": "nˈoʊ."
   },
   {
    "part": 1,
@@ -123,7 +138,10 @@
    "character": "host",
    "emotion": "ironic",
    "gap": 0.15,
-   "text": "He comes back. No. He comes back again. No!"
+   "text": "He comes back. No. Again. No!",
+   "start": 15.31,
+   "len": 1.76,
+   "ph": "hiː kˈʌmz bˈæk. nˈoʊ. ɐɡˈɛn. nˈoʊ!"
   },
   {
    "part": 1,
@@ -131,7 +149,10 @@
    "character": "host",
    "emotion": "determined",
    "gap": 0.3,
-   "text": "So he flips the whole plan. If Britain won't hire him... the Nazis will."
+   "text": "So he flips it. If Britain won't hire him... the Nazis will.",
+   "start": 17.37,
+   "len": 3.63,
+   "ph": "sˌoʊ hiː flˈɪps ɪt. ɪf bɹˈɪtən woʊnt hˈaɪɚ hˌɪm... ðə nˈɑːtsɪz wˈɪl."
   },
   {
    "part": 1,
@@ -139,7 +160,10 @@
    "character": "host",
    "emotion": "mysterious",
    "gap": 0.2,
-   "text": "One fake diplomatic passport later, he's sitting with a German spymaster."
+   "text": "A fake diplomatic passport gets him to a German spymaster.",
+   "start": 21.2,
+   "len": 3.71,
+   "ph": "ɐ fˈeɪk dˌɪpləmˈæɾɪk pˈæspɔːɹt ɡˈɛts hˌɪm tʊ ɐ dʒˈɜːmən spˈaɪmæstɚ."
   },
   {
    "part": 1,
@@ -147,7 +171,10 @@
    "character": "federico",
    "emotion": "neutral",
    "gap": 0.15,
-   "text": "You will go to London. You will be our eyes."
+   "text": "Go to London. Be our eyes.",
+   "start": 25.06,
+   "len": 1.84,
+   "ph": "ɡˌoʊ tə lˈʌndən. biː ˌaʊɚɹ ˈaɪz."
   },
   {
    "part": 1,
@@ -155,7 +182,10 @@
    "character": "host",
    "emotion": "excited",
    "gap": 0.2,
-   "text": "Invisible ink. A codebook. Six hundred pounds. And Juan goes straight to... Lisbon."
+   "text": "Invisible ink. A codebook. Six hundred pounds. And he goes straight to... Lisbon.",
+   "start": 27.1,
+   "len": 4.83,
+   "ph": "ɪnvˈɪzᵻbəl ˈɪŋk. ɐ kˈoʊdbʊk. sˈɪks hˈʌndɹɪd pˈaʊndz. ænd hiː ɡoʊz stɹˈeɪt tuː... lˈɪsbən."
   },
   {
    "part": 1,
@@ -163,7 +193,10 @@
    "character": "juan",
    "emotion": "happy",
    "gap": 0.15,
-   "text": "London? Why go... when I can just make it up?"
+   "text": "Why go to London... when I can just make it up?",
+   "start": 32.08,
+   "len": 2.47,
+   "ph": "wˌaɪ ɡˌoʊ tə lˈʌndən... wˌɛn aɪ kæn dʒˈʌst mˌeɪk ɪɾ ˈʌp?"
   },
   {
    "part": 1,
@@ -171,7 +204,10 @@
    "character": "host",
    "emotion": "amazed",
    "gap": 0.25,
-   "text": "He's never even seen England! So he writes his spy reports from a tourist guide and cinema newsreels."
+   "text": "He's never seen England! He writes his spy reports from a tourist guide and newsreels.",
+   "start": 34.8,
+   "len": 5.38,
+   "ph": "hiːz nˈɛvɚ sˈiːn ˈɪŋɡlənd! hiː ɹˈaɪts hɪz spˈaɪ ɹᵻpˈɔːɹts fɹʌm ɐ tˈʊɹɹɪst ɡˈaɪd ænd nˈuːzɹiːlz."
   },
   {
    "part": 1,
@@ -179,7 +215,10 @@
    "character": "host",
    "emotion": "ironic",
    "gap": 0.2,
-   "text": "His man in Glasgow, he reports, will do anything for a litre of wine."
+   "text": "His man in Glasgow, he says, would do anything for a litre of wine.",
+   "start": 40.38,
+   "len": 4.12,
+   "ph": "hɪz mˈæn ɪn ɡlˈæzɡoʊ, hiː sˈɛz, wʊd dˈuː ˈɛnɪθˌɪŋ fɚɹə lˈiːɾɚɹ ʌv wˈaɪn."
   },
   {
    "part": 1,
@@ -187,7 +226,10 @@
    "character": "host",
    "emotion": "sarcastic",
    "gap": 0.15,
-   "text": "Nobody in Britain buys wine by the litre. Berlin doesn't notice."
+   "text": "Brits don't buy wine by the litre. Berlin doesn't notice.",
+   "start": 44.65,
+   "len": 3.45,
+   "ph": "bɹˈɪts dˈoʊnt bˈaɪ wˈaɪn baɪ ðə lˈiːɾɚ. bɜːlˈɪn dˈʌzənt nˈoʊɾɪs."
   },
   {
    "part": 1,
@@ -195,7 +237,10 @@
    "character": "officer",
    "emotion": "excited",
    "gap": 0.15,
-   "text": "Brilliant! Our best spy in Britain!"
+   "text": "Brilliant! Our best spy in Britain!",
+   "start": 48.25,
+   "len": 2.01,
+   "ph": "bɹˈɪliənt! ˌaʊɚ bˈɛst spˈaɪ ɪn bɹˈɪtən!"
   },
   {
    "part": 1,
@@ -203,7 +248,10 @@
    "character": "host",
    "emotion": "surprised",
    "gap": 0.25,
-   "text": "His fake reports are so good, MI5 launches a full spy hunt... for a man who isn't even in the country."
+   "text": "His reports are so good, MI5 hunts a German spy... who isn't even here.",
+   "start": 50.51,
+   "len": 5.17,
+   "ph": "hɪz ɹᵻpˈɔːɹts ɑːɹ sˌoʊ ɡˈʊd, ˌɛmˈaɪ fˈaɪv hˈʌnts ɐ dʒˈɜːmən spˈaɪ... hˌuː ˌɪzənt ˈiːvən hˈɪɹ."
   },
   {
    "part": 1,
@@ -211,7 +259,10 @@
    "character": "host",
    "emotion": "anticipation",
    "gap": 0.25,
-   "text": "Now both sides want Juan Pujol. And he's about to knock on Britain's door... one last time."
+   "text": "Now both sides want him. And he's about to knock on Britain's door... one last time.",
+   "start": 55.93,
+   "len": 5.08,
+   "ph": "nˈaʊ bˈoʊθ sˈaɪdz wˈɔnt hˌɪm. ænd hiːz ɐbˌaʊt tə nˈɑːk ˌɔn bɹˈɪtənz dˈɔːɹ... wˈʌn lˈæst tˈaɪm."
   },
   {
    "part": 2,
