@@ -18,7 +18,7 @@ R = math.radians
 INK = (0.02, 0.018, 0.016)
 
 
-def _mat(name, col, flat=0.75, rough=0.8):
+def _mat(name, col, flat=1.0, rough=0.8):   # flat = 1: pure flat colour, no light or shade (a 2D drawing)
     m = bpy.data.materials.get(name)
     if m: return m
     m = bpy.data.materials.new(name); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links
@@ -66,8 +66,8 @@ def _empty(name, parent, loc=(0, 0, 0)):
     e.rotation_mode = "XYZ"; return e
 
 
-def _cyl(r, d, v=16):
-    return lambda: bpy.ops.mesh.primitive_cylinder_add(vertices=v, radius=r, depth=d)
+def _cyl(r, d, v=16, caps=True):
+    return lambda: bpy.ops.mesh.primitive_cylinder_add(vertices=v, radius=r, depth=d, end_fill_type="NGON" if caps else "NOTHING")
 
 
 def _sph(r, seg=24, rings=12):
@@ -76,8 +76,8 @@ def _sph(r, seg=24, rings=12):
 
 def _limb(name, r, length, mat, parent, ink):
     """a capsule hanging down from its joint (along -Z), with a ball at the far end so the next joint looks round"""
-    _obj(name, _cyl(r, length), mat, parent, loc=(0, 0, -length / 2), ink=ink)
-    _obj(name + "_j", _sph(r * 1.02, 16, 8), mat, parent, loc=(0, 0, -length), ink=ink)
+    _obj(name, _cyl(r, length, caps=False), mat, parent, loc=(0, 0, -length / 2), ink=ink)   # open tube: no ink line across the knee or elbow
+    _obj(name + "_j", _sph(r * 1.0, 16, 8), mat, parent, loc=(0, 0, -length), ink=0.0)   # no ink on the joint ball: a line across the leg would show
 
 
 class Toon:
@@ -113,12 +113,12 @@ class Toon:
         # eyes (dots with a glint), brows and a smile, sitting on the face
         self.eyes = []
         for s in (1, -1):
-            ex, ey, ez = self._on(HR, 20 * s, 8)
-            e = _obj(f"{name}_eye{s}", _sph(0.03, 16, 8), M["eye"], self.head, loc=(ex, ey, ez), scale=(0.6, 0.85, 1.25), ink=0.0)
+            ex, ey, ez = self._on(HR, 27 * s, 8)
+            e = _obj(f"{name}_eye{s}", _sph(0.03, 16, 8), M["eye"], self.head, loc=(ex, ey, ez), scale=(1.0, 0.85, 1.25), ink=0.0)
             e.rotation_euler = (0, 0, math.atan2(ey, ex)); self.eyes.append(e)
-            gx, gy, gz = self._on(HR + 0.012, 20 * s - 3, 12)
+            gx, gy, gz = self._on(HR + 0.02, 27 * s - 3, 12)
             _obj(f"{name}_glint{s}", _sph(0.008, 8, 4), M["white"], self.head, loc=(gx, gy, gz), ink=0.0)
-            bx, by, bz = self._on(HR + 0.004, 20 * s, 24)
+            bx, by, bz = self._on(HR + 0.004, 27 * s, 24)
             b = _obj(f"{name}_brow{s}", _cyl(0.006, 0.06, 8), M["eye"], self.head, loc=(bx, by, bz), rot=(R(90), 0, math.atan2(by, bx)), ink=0.0)
         self._smile(name, M["eye"], HR)
         # cap: crown and a visor that points forward
@@ -248,7 +248,7 @@ def animate(T, frames, fps, path, face_at, gesture=None, blink=(1.3, 3.1, 4.4)):
         T.neck.rotation_euler = (0, R(-2) * W, lead * 0.6 - T.torso.rotation_euler.z * 0.6)
         T.head.rotation_euler = (0, R(3) * W * math.cos(4 * math.pi * p), lead * 0.4)
         for e in T.eyes:
-            b = min([abs(t - tb) for tb in blink]); e.scale = (0.6, 0.85, 1.25 * (0.12 if b < 0.05 else (0.5 if b < 0.09 else 1.0)))
+            b = min([abs(t - tb) for tb in blink]); e.scale = (1.0, 0.85, 1.25 * (0.12 if b < 0.05 else (0.5 if b < 0.09 else 1.0)))
         T.key(f)
     # smooth curves (bezier) between the per-frame keys are fine; make them linear so nothing overshoots
     for o in T.all:
