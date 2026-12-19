@@ -312,7 +312,8 @@ function head(g, P, neck) {
     fill(HB, pr.map((q, i) => [lerp(q[0], fr[i][0], Q), lerp(q[1], fr[i][1], Q)]), O.hairCol, 0, 2.0);
   }
   fill(H, circ(0, hy, R, 72), skin, 0, 3.4, false);
-  if (Q < 0.97) fill(H, SH([[R * 0.25, hy - R * 0.96], [R * 0.86, hy - R * 0.5], [R * 0.98, hy + R * 0.05], [R * 0.8, hy + R * 0.55], [R * 0.72, hy + R * 0.05], [R * 0.5, hy - R * 0.6]]), skinSh, 0.01, 0, true);
+  // no shading patch on the face: on a turning head it read as a dirty shadow sliding across the face
+  if (false) fill(H, SH([[R * 0.25, hy - R * 0.96], [R * 0.86, hy - R * 0.5], [R * 0.98, hy + R * 0.05], [R * 0.8, hy + R * 0.55], [R * 0.72, hy + R * 0.05], [R * 0.5, hy - R * 0.6]]), skinSh, 0.01, 0, true);
   if (turn < -0.25 && BK < 0.08) fill(H, circ(R - 2 + fx * 0.2, hy - 1, 3.6, 16, 1.2), skin, -0.05, 1.2);
   // hair on top of the head
   if (hair === 'bun' || hair === 'maid' || hair === 'long') {
@@ -348,7 +349,7 @@ function head(g, P, neck) {
   for (let i = 0; i < 2; i++) {
     const ex = socket[i], ry = 3.9 + wide * 1.1, rx = 3.0 + wide * 0.8, gx = (F.gx ?? 0) * 1.5, gy = (F.gy ?? 0) * 1.3;
     const top = eyeY + ry, bot = eyeY - ry, lt = clamp(lidT[i], 0, 1), lb = clamp(lidB[i], 0, 1);
-    const lidCol = ex > R * 0.42 ? skinSh : skin;
+    const lidCol = skin;
     if (lt > 0.93) {   // closed: a lash curve (happy closed eyes curve up)
       const hp = (F.smile ?? 0) > 0.4; line(FG, [[ex - 3.6, eyeY + (hp ? -0.6 : 0.4)], [ex, eyeY + (hp ? 1.6 : -1.0)], [ex + 3.6, eyeY + (hp ? -0.6 : 0.4)]], 0.3, 1.3, INK, false); continue;
     }
