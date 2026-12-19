@@ -1,0 +1,168 @@
+{
+ "title": "Single episode: the long holdout (true story, 1945-1974)",
+ "model_id": "sonic-3.6",
+ "language": "en",
+ "how_it_works": "The voices workflow makes one MP3 per line with Cartesia into n10/voice/mp3. The render fits each line into its slot ('start' and 'len' in seconds), sped up a little only if it runs long, so the animation timing never changes. 'ph' is the phoneme spelling for the lip sync. An empty voice_id means: search the Cartesia library with 'search' and 'gender' and take the first voice no other character uses.",
+ "characters": {
+  "host": {
+   "voice_id": "",
+   "name": "Leo",
+   "search": "Leo",
+   "gender": "masculine",
+   "spk": "nar",
+   "kokoro": "am_puck",
+   "speed": 1.1,
+   "note": "energetic storyteller, like a friend telling the craziest true story he knows; amazed, then grinning at the twist"
+  },
+  "soldier": {
+   "voice_id": "",
+   "search": "japanese",
+   "gender": "masculine",
+   "spk": "soldier",
+   "kokoro": "am_onyx",
+   "speed": 0.95,
+   "note": "a stubborn, proud soldier; quiet, firm"
+  },
+  "officer": {
+   "voice_id": "",
+   "search": "deep",
+   "gender": "masculine",
+   "spk": "officer",
+   "kokoro": "bm_george",
+   "speed": 0.92,
+   "note": "his commanding officer: firm in 1945, older and gentle in 1974"
+  }
+ },
+ "lines": [
+  {
+   "part": 1,
+   "id": "a01",
+   "character": "host",
+   "emotion": "excited",
+   "text": "World War Two ended in 1945. This soldier kept fighting... for twenty-nine more years.",
+   "ph": "wˈɜːld wˈɔːɹ tˈuː ˈɛndᵻd ɪn nˈaɪntiːnhˈʌndɹɪd fˈɔːɹɾi fˈaɪv. ðɪs sˈoʊldʒɚ kˈɛpt fˈaɪɾɪŋ... fɔːɹ twˈɛntinˈaɪn mˈɔːɹ jˈɪɹz.",
+   "start": 0.25,
+   "len": 6.2
+  },
+  {
+   "part": 1,
+   "id": "a02",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "His last orders, on a jungle island: hold out. Never surrender.",
+   "ph": "hɪz lˈæst ˈɔːɹdɚz, ˌɔn ɐ dʒˈʌŋɡəl ˈaɪlənd: hˈoʊld ˈaʊt. nˈɛvɚ sɚɹˈɛndɚ.",
+   "start": 6.85,
+   "len": 3.6
+  },
+  {
+   "part": 1,
+   "id": "a03",
+   "character": "officer",
+   "emotion": "determined",
+   "text": "It may take years. But we will come back for you.",
+   "ph": "ɪt mˈeɪ tˈeɪk jˈɪɹz. bˌʌt wiː wɪl kˈʌm bˈæk fɔːɹ juː.",
+   "start": 10.6,
+   "len": 3.15
+  },
+  {
+   "part": 1,
+   "id": "a04",
+   "character": "host",
+   "emotion": "surprised",
+   "text": "Then leaflets fall from the sky. The war is over!",
+   "ph": "ðˈɛn lˈiːflɪts fˈɔːl fɹʌmðə skˈaɪ. ðə wˈɔːɹ ɪz ˈoʊvɚ!",
+   "start": 14.15,
+   "len": 2.55
+  },
+  {
+   "part": 1,
+   "id": "a05",
+   "character": "soldier",
+   "emotion": "angry",
+   "text": "A trick. They want us to give up.",
+   "ph": "ɐ tɹˈɪk. ðeɪ wˈɔnt ˌʌs tə ɡˈɪv ˈʌp.",
+   "start": 16.85,
+   "len": 2.35
+  },
+  {
+   "part": 1,
+   "id": "a06",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "Search parties. Letters from his own family. Fake, he decides. All fake.",
+   "ph": "sˈɜːtʃ pˈɑːɹɾiz. lˈɛɾɚz fɹʌm hɪz ˈoʊn fˈæmɪli. fˈeɪk, hiː dᵻsˈaɪdz. ˈɔːl fˈeɪk.",
+   "start": 19.55,
+   "len": 4.0
+  },
+  {
+   "part": 1,
+   "id": "a07",
+   "character": "host",
+   "emotion": "sad",
+   "text": "Years pass. His men are gone. The islanders fear him. Still, he fights on.",
+   "ph": "jˈɪɹz pˈæs. hɪz mˈɛn ɑːɹ ɡˈɔn. ðɪ ˈaɪləndɚz fˈɪɹ hˌɪm. stˈɪl, hiː fˈaɪts ˈɔn.",
+   "start": 23.7,
+   "len": 3.9
+  },
+  {
+   "part": 1,
+   "id": "a08",
+   "character": "host",
+   "emotion": "amused",
+   "text": "Then, in 1974, a backpacker goes looking for three things: the lost soldier, a panda... and the Abominable Snowman.",
+   "ph": "ðˈɛn, ɪn nˈaɪntiːnhˈʌndɹɪd sˈɛvənti fˈɔːɹ, ɐ bˈækpækɚ ɡoʊz lˈʊkɪŋ fɔːɹ θɹˈiː θˈɪŋz: ðə lˈɔst sˈoʊldʒɚ, ɐ pˈændə... ænd ðɪ ɐbˈɑːmɪnəbəl snˈoʊmən.",
+   "start": 28.0,
+   "len": 7.8
+  },
+  {
+   "part": 1,
+   "id": "a09",
+   "character": "host",
+   "emotion": "excited",
+   "text": "He finds the soldier first.",
+   "ph": "hiː fˈaɪndz ðə sˈoʊldʒɚ fˈɜːst.",
+   "start": 35.95,
+   "len": 1.45
+  },
+  {
+   "part": 1,
+   "id": "a10",
+   "character": "soldier",
+   "emotion": "determined",
+   "text": "I surrender only if my commander orders it.",
+   "ph": "aɪ sɚɹˈɛndɚɹ ˈoʊnli ɪf maɪ kəmˈændɚɹ ˈɔːɹdɚz ɪt.",
+   "start": 37.55,
+   "len": 3.15
+  },
+  {
+   "part": 1,
+   "id": "a11",
+   "character": "host",
+   "emotion": "amazed",
+   "text": "So they fly in his old commander. Now a bookseller.",
+   "ph": "sˌoʊ ðeɪ flˈaɪ ɪn hɪz ˈoʊld kəmˈændɚ. nˈaʊ ɐ bˈʊksɛlɚ.",
+   "start": 41.1,
+   "len": 2.7
+  },
+  {
+   "part": 1,
+   "id": "a12",
+   "character": "officer",
+   "emotion": "calm",
+   "text": "Lieutenant. You are relieved of duty.",
+   "ph": "luːtˈɛnənt. juː ɑːɹ ɹᵻlˈiːvd ʌv dˈuːɾi.",
+   "start": 43.95,
+   "len": 2.65
+  },
+  {
+   "part": 1,
+   "id": "a13",
+   "character": "host",
+   "emotion": "amazed",
+   "text": "Twenty-nine years later... he hands over his rifle. Still clean. Still loaded.",
+   "ph": "twˈɛntinˈaɪn jˈɪɹz lˈeɪɾɚ... hiː hˈændz ˌoʊvɚ hɪz ɹˈaɪfəl. stˈɪl klˈiːn. stˈɪl lˈoʊdᵻd.",
+   "start": 46.75,
+   "len": 4.35
+  }
+ ]
+}

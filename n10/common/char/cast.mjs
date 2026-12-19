@@ -1,0 +1,35 @@
+// Outfits for the Garbo series. Characters face LEFT in card space.
+const JUAN = { type: 'coat', top: 0x5a4a3a, topSh: 0x433628, vest: 0x6e5a44, trousers: 0x4e4134, trousersSh: 0x2e261e, tie: 0x6a1a22, hem: 52,
+  hair: 'short', hairCol: 0x1a1410, moustache: 0x1a1410, hat: 'fedora', hatColor: 0x3a3028, hatBand: 0x1a1612, headR: 23 };
+export const CAST = {
+  juan: JUAN,
+  juan_bare: { ...JUAN, hat: null },                                     // indoors, hat off
+  juan_radio: { ...JUAN, hat: null, headset: true, vest: 0x7a6a52 },      // at the radio with headphones on
+  juan_medal: { ...JUAN, hat: null, medal: true },
+  juan_old: { type: 'coat', top: 0xb8a888, topSh: 0x988a6c, vest: 0xd8ccb0, trousers: 0x8a8070, trousersSh: 0x6a6254, tie: 0x5a2a2a, hem: 52,
+    hair: 'short', hairCol: 0xb8b4ac, moustache: 0xc8c4bc, glasses: 0x2a2420, headR: 23, hat: 'fedora', hatColor: 0xd8ccaa, hatBand: 0x4a3a2a },
+  juan_old_bare: { type: 'coat', top: 0xb8a888, topSh: 0x988a6c, vest: 0xd8ccb0, trousers: 0x8a8070, trousersSh: 0x6a6254, tie: 0x5a2a2a, hem: 52,
+    hair: 'short', hairCol: 0xb8b4ac, moustache: 0xc8c4bc, glasses: 0x2a2420, headR: 23 },
+  clerk: { type: 'coat', top: 0x1e2436, topSh: 0x141826, vest: 0x2a3046, trousers: 0x262a36, trousersSh: 0x16181e, tie: 0x2a2a4a, hem: 48,
+    hair: 'short', hairCol: 0x8a7a62, moustache: 0x7a6a52, glasses: 0x1a1a1a, headR: 23 },
+  federico: { type: 'coat', top: 0x16161a, topSh: 0x0c0c10, trousers: 0x1c1c22, trousersSh: 0x101014, hem: 66, scarf: 0x6a6a72,
+    hair: 'short', hairCol: 0x6a5a3a, hat: 'fedora', hatColor: 0x121216, hatBand: 0x2a2a30, headR: 23 },
+  officer: { type: 'coat', top: 0x5a6050, topSh: 0x40463a, trousers: 0x4a5044, trousersSh: 0x30352c, buttons: 0xc8c8c0, hem: 58, collar: 0x3a4036,
+    hair: 'short', hairCol: 0xc8b890, hat: 'peaked', hatColor: 0x5a6050, hatBand: 0x2a2e26, badge: 0xc8c8c0, headR: 23 },
+  officer2: { type: 'coat', top: 0x5a6050, topSh: 0x40463a, trousers: 0x4a5044, trousersSh: 0x30352c, buttons: 0xc8c8c0, hem: 58,
+    hair: 'short', hairCol: 0x3a2a1a, glasses: 0x1a1a1a, headR: 23 },
+  soldier: { type: 'coat', top: 0x4e5446, topSh: 0x363a30, trousers: 0x464c40, trousersSh: 0x2e3228, buttons: 0x8a8a80, hem: 62,
+    hair: 'short', hairCol: 0x4a3a2a, hat: 'helmet', hatColor: 0x4a5040, headR: 23 },
+  mi5a: { type: 'coat', top: 0x6a5638, topSh: 0x4e3e26, vest: 0x8a7048, trousers: 0x5a4a34, trousersSh: 0x3a2e20, tie: 0x2a3a2a, hem: 50,
+    hair: 'short', hairCol: 0x6a4a2a, moustache: 0x6a4a2a, headR: 23 },
+  mi5b: { type: 'coat', top: 0x4a4c52, topSh: 0x34363c, vest: 0x5a5c64, trousers: 0x3e4046, trousersSh: 0x26282c, tie: 0x4a1a1a, hem: 50,
+    hair: 'short', hairCol: 0x2a2018, glasses: 0x1a1a1a, headR: 23 },
+  harris: { type: 'coat', top: 0x22242c, topSh: 0x16181e, vest: 0x34363e, trousers: 0x2a2c34, trousersSh: 0x1a1c22, tie: 0x6a1a2a, hem: 50,
+    hair: 'short', hairCol: 0x1a1410, headR: 23 },
+  briton: { type: 'coat', top: 0x8a7a50, topSh: 0x6a5c3a, trousers: 0x7a6c46, trousersSh: 0x5a4e32, buttons: 0xc9a24a, hem: 56,
+    hair: 'short', hairCol: 0x8a8a84, moustache: 0x9a9a94, hat: 'peaked', hatColor: 0x8a7a50, hatBand: 0x8a1a1a, badge: 0xc9a24a, headR: 23 },
+  west: { type: 'coat', top: 0x1e2a4a, topSh: 0x141c34, vest: 0xd8d4c8, trousers: 0xb8b0a0, trousersSh: 0x8a8476, tie: 0x8a1a1a, hem: 46,
+    hair: 'short', hairCol: 0x6a4a2a, glasses: 0x2a2420, headR: 23 },
+  waiter: { type: 'coat', top: 0xe8e4da, topSh: 0xc8c2b4, trousers: 0x1a1a1e, trousersSh: 0x101012, tie: 0x101012, hem: 42,
+    hair: 'short', hairCol: 0x1a1410, moustache: 0x1a1410, headR: 23 },
+};
