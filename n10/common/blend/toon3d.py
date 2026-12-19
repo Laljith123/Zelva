@@ -1,0 +1,258 @@
+"""A real 3D cartoon character (no flat cards): a jointed body built from simple shapes, cartoon colours and a thick ink outline,
+so it keeps the 2D stickman look but turns through every angle for real.
+
+Body: big round head with dot eyes and a smile, cap, coat, sleeves, trousers, shoes. Joints (empties): root -> hips -> legs
+(thigh, knee, ankle) and hips -> torso -> shoulders (upper arm, elbow, hand) and torso -> neck -> head.
+Motion (from walk-cycle guides): contact / down / passing / up keys; the planted foot sweeps back at exactly the walking speed
+(no sliding, solved with two-bone IK), the swing foot arcs forward with heel strike and toe-off; hips bob, sway and rotate,
+shoulders counter-rotate, arms swing opposite the legs with the elbow bending more on the forward swing; the head leads turns;
+turning on the spot steps the feet; gestures are keyed poses blended in.
+
+Outline: an inverted hull per part (a slightly larger copy whose camera-facing side is see-through), so the ink line stays the
+same thickness at every angle. Colours: mostly flat (emission) with a little real light so it sits in the world.
+"""
+import bpy, bmesh, math
+from mathutils import Vector, Euler
+
+R = math.radians
+INK = (0.02, 0.018, 0.016)
+
+
+def _mat(name, col, flat=0.75, rough=0.8):
+    m = bpy.data.materials.get(name)
+    if m: return m
+    m = bpy.data.materials.new(name); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links
+    for x in list(n): n.remove(x)
+    out = n.new("ShaderNodeOutputMaterial"); mix = n.new("ShaderNodeMixShader"); mix.inputs[0].default_value = flat
+    d = n.new("ShaderNodeBsdfDiffuse"); d.inputs["Color"].default_value = (*col, 1); d.inputs["Roughness"].default_value = rough
+    e = n.new("ShaderNodeEmission"); e.inputs["Color"].default_value = (*col, 1); e.inputs["Strength"].default_value = 1.0
+    l.new(d.outputs[0], mix.inputs[1]); l.new(e.outputs[0], mix.inputs[2]); l.new(mix.outputs[0], out.inputs[0])
+    return m
+
+
+def _ink():
+    m = bpy.data.materials.get("toon_ink")
+    if m: return m
+    m = bpy.data.materials.new("toon_ink"); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links
+    for x in list(n): n.remove(x)
+    out = n.new("ShaderNodeOutputMaterial"); mix = n.new("ShaderNodeMixShader"); geo = n.new("ShaderNodeNewGeometry")
+    e = n.new("ShaderNodeEmission"); e.inputs["Color"].default_value = (*INK, 1); e.inputs["Strength"].default_value = 1.0
+    tr = n.new("ShaderNodeBsdfTransparent")
+    # the hull's normals are flipped: its near side faces away from the camera (see-through), its far side shows as the rim
+    l.new(geo.outputs["Backfacing"], mix.inputs[0]); l.new(e.outputs[0], mix.inputs[1]); l.new(tr.outputs[0], mix.inputs[2]); l.new(mix.outputs[0], out.inputs[0])
+    return m
+
+
+def _outline(o, w):
+    if w <= 0: return
+    o.data.materials.append(_ink())
+    md = o.modifiers.new("ink", "SOLIDIFY"); md.thickness = w; md.offset = 1.0; md.use_flip_normals = True; md.use_rim = False
+    md.material_offset = len(o.data.materials) - 1
+    o.visible_shadow = True
+
+
+def _obj(name, mesh_fn, mat, parent, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1), ink=0.023, smooth=True):
+    mesh_fn(); o = bpy.context.active_object; o.name = name
+    o.data.materials.append(mat)
+    if smooth:
+        for p in o.data.polygons: p.use_smooth = True
+    o.parent = parent; o.location = loc; o.rotation_euler = rot; o.scale = scale
+    _outline(o, ink)
+    return o
+
+
+def _empty(name, parent, loc=(0, 0, 0)):
+    e = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(e); e.parent = parent; e.location = loc
+    e.rotation_mode = "XYZ"; return e
+
+
+def _cyl(r, d, v=16):
+    return lambda: bpy.ops.mesh.primitive_cylinder_add(vertices=v, radius=r, depth=d)
+
+
+def _sph(r, seg=24, rings=12):
+    return lambda: bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=rings, radius=r)
+
+
+def _limb(name, r, length, mat, parent, ink):
+    """a capsule hanging down from its joint (along -Z), with a ball at the far end so the next joint looks round"""
+    _obj(name, _cyl(r, length), mat, parent, loc=(0, 0, -length / 2), ink=ink)
+    _obj(name + "_j", _sph(r * 1.02, 16, 8), mat, parent, loc=(0, 0, -length), ink=ink)
+
+
+class Toon:
+    """the 1945 soldier, about 1.75 m tall (big cartoon head)"""
+    HIP, THIGH, SHIN, ANK = 0.84, 0.40, 0.39, 0.056
+    UPPER, FORE = 0.27, 0.25
+
+    def __init__(self, name="toon", col=None):
+        c = dict(skin=(0.93, 0.86, 0.78), coat=(0.40, 0.36, 0.17), coatD=(0.30, 0.27, 0.12), trousers=(0.36, 0.32, 0.15),
+                 shoes=(0.12, 0.08, 0.05), cap=(0.38, 0.34, 0.16), visor=(0.10, 0.07, 0.04), hair=(0.12, 0.08, 0.05), button=(0.2, 0.17, 0.08))
+        c.update(col or {}); self.c = c
+        M = {k: _mat(f"{name}_{k}", v) for k, v in c.items()}
+        M["eye"] = _mat(f"{name}_eye", INK, flat=1.0); M["white"] = _mat(f"{name}_white", (1, 1, 1), flat=1.0)
+        self.root = _empty(name, None)
+        self.hips = _empty(name + "_hips", self.root, (0, 0, self.HIP))
+        self.torso = _empty(name + "_torso", self.hips, (0, 0, 0))
+        # coat: a flared tube from the shoulders to above the knee, buttons down the front (+X is forward)
+        _obj(name + "_coat", lambda: bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.215, radius2=0.165, depth=0.66), M["coat"], self.torso,
+             loc=(0, 0, 0.12), scale=(0.82, 1.0, 1.0), ink=0.023)
+        _obj(name + "_shoulders", _sph(0.165, 24, 12), M["coat"], self.torso, loc=(0, 0, 0.43), scale=(0.82, 1.0, 0.42), ink=0.023)
+        for k in range(3):
+            _obj(f"{name}_btn{k}", _sph(0.014, 10, 6), M["button"], self.torso, loc=(0.168 - 0.008 * k, 0, 0.33 - 0.13 * k), ink=0.0)
+        _obj(name + "_belt", _cyl(0.188, 0.035, 24), M["coatD"], self.torso, loc=(0, 0, 0.02), scale=(0.82, 1.0, 1.0), ink=0.011)
+        # neck and head
+        self.neck = _empty(name + "_neck", self.torso, (0, 0, 0.47))
+        _obj(name + "_neckm", _cyl(0.045, 0.1), M["skin"], self.neck, loc=(0, 0, 0.04), ink=0.015)
+        self.head = _empty(name + "_head", self.neck, (0, 0, 0.29))
+        HR = 0.245; self.HR = HR
+        _obj(name + "_skull", _sph(HR, 40, 20), M["skin"], self.head, ink=0.030)
+        # hair at the back of the head, under the cap
+        _obj(name + "_hair", _sph(HR * 1.012, 32, 16), M["hair"], self.head, loc=(-0.02, 0, 0.035), scale=(0.97, 1.0, 0.86), ink=0.0)
+        self._cut(name + "_hair", keep=lambda v: v.co.x < -0.05 * HR and v.co.z > -0.62 * HR)
+        # eyes (dots with a glint), brows and a smile, sitting on the face
+        self.eyes = []
+        for s in (1, -1):
+            ex, ey, ez = self._on(HR, 20 * s, 8)
+            e = _obj(f"{name}_eye{s}", _sph(0.03, 16, 8), M["eye"], self.head, loc=(ex, ey, ez), scale=(0.6, 0.85, 1.25), ink=0.0)
+            e.rotation_euler = (0, 0, math.atan2(ey, ex)); self.eyes.append(e)
+            gx, gy, gz = self._on(HR + 0.012, 20 * s - 3, 12)
+            _obj(f"{name}_glint{s}", _sph(0.008, 8, 4), M["white"], self.head, loc=(gx, gy, gz), ink=0.0)
+            bx, by, bz = self._on(HR + 0.004, 20 * s, 24)
+            b = _obj(f"{name}_brow{s}", _cyl(0.006, 0.06, 8), M["eye"], self.head, loc=(bx, by, bz), rot=(R(90), 0, math.atan2(by, bx)), ink=0.0)
+        self._smile(name, M["eye"], HR)
+        # cap: crown and a visor that points forward
+        _obj(name + "_cap", _sph(HR * 1.06, 32, 16), M["cap"], self.head, loc=(0, 0, 0.075), scale=(1.0, 1.0, 0.74), ink=0.027)
+        self._cut(name + "_cap", keep=lambda v: v.co.z > 0.18 * HR)
+        _obj(name + "_band", _cyl(HR * 1.045, 0.055, 32), M["coatD"], self.head, loc=(0, 0, 0.09), ink=0.015)
+        _obj(name + "_visor", _cyl(0.17, 0.016, 24), M["visor"], self.head, loc=(0.2, 0, 0.06), rot=(0, R(-8), 0), scale=(0.75, 1.0, 1.0), ink=0.015)
+        self._cut(name + "_visor", keep=lambda v: v.co.x > -0.02)
+        # legs (L = +Y, R = -Y)
+        self.leg = {}
+        for s, side in ((1, "L"), (-1, "R")):
+            th = _empty(f"{name}_thigh{side}", self.hips, (0, 0.085 * s, 0))
+            _limb(f"{name}_thighm{side}", 0.052, self.THIGH, M["trousers"], th, 0.02)
+            kn = _empty(f"{name}_knee{side}", th, (0, 0, -self.THIGH))
+            _limb(f"{name}_shinm{side}", 0.046, self.SHIN, M["trousers"], kn, 0.02)
+            an = _empty(f"{name}_ankle{side}", kn, (0, 0, -self.SHIN))
+            _obj(f"{name}_shoe{side}", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["shoes"], an, loc=(0.045, 0, -0.025), scale=(0.17, 0.085, 0.06), ink=0.01)
+            self.leg[side] = (th, kn, an)
+        # arms
+        self.arm = {}
+        for s, side in ((1, "L"), (-1, "R")):
+            sh = _empty(f"{name}_shoulder{side}", self.torso, (0, 0.185 * s, 0.43))
+            _limb(f"{name}_upper{side}", 0.045, self.UPPER, M["coat"], sh, 0.02)
+            el = _empty(f"{name}_elbow{side}", sh, (0, 0, -self.UPPER))
+            _limb(f"{name}_fore{side}", 0.04, self.FORE, M["coat"], el, 0.02)
+            hd = _empty(f"{name}_hand{side}", el, (0, 0, -self.FORE))
+            _obj(f"{name}_handm{side}", _sph(0.05, 16, 8), M["skin"], hd, loc=(0, 0, -0.03), ink=0.021)
+            self.arm[side] = (sh, el, hd)
+        self.all = [o for o in bpy.data.objects if o.name.startswith(name)]
+
+    @staticmethod
+    def _on(r, yaw_deg, pitch_deg):
+        """a point on a sphere of radius r: yaw from the front (+X) toward +Y, pitch up"""
+        a, b = R(yaw_deg), R(pitch_deg)
+        return (r * math.cos(b) * math.cos(a), r * math.cos(b) * math.sin(a), r * math.sin(b))
+
+    def _cut(self, oname, keep):
+        o = bpy.data.objects[oname]; bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep(v)], context="VERTS"); bm.to_mesh(o.data); bm.free()
+
+    def _smile(self, name, mat, HR):
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.075, minor_radius=0.0085, major_segments=32, minor_segments=8)
+        o = bpy.context.active_object; o.name = name + "_smile"; o.data.materials.append(mat)
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > -0.045], context="VERTS"); bm.to_mesh(o.data); bm.free()
+        for p in o.data.polygons: p.use_smooth = True
+        # stand it on the face: torus in the XY plane -> turn it to the YZ plane, lower arc down, pushed to the skin
+        o.parent = self.head; o.rotation_euler = (R(90), 0, R(90)); o.location = (HR * 0.97, 0, -0.02)
+        o.scale = (1.0, 1.0, 0.6)
+        self.smile = o
+
+    # ------------------------------------------------------------------ motion
+    def key(self, f):
+        for o in self.all:
+            if o.type == "EMPTY":
+                o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
+        for e in self.eyes: e.keyframe_insert("scale", frame=f)
+
+    @staticmethod
+    def ik(hip, foot, l1, l2):
+        """two-bone IK in the side plane (x forward, z up): returns the thigh and shin angles from straight down (+ = forward)"""
+        dx, dz = foot[0] - hip[0], foot[1] - hip[1]; d = min(math.hypot(dx, dz), l1 + l2 - 1e-4)
+        base = math.atan2(dx, -dz)
+        k = math.acos(max(-1, min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
+        th = base + k                                    # knee forward
+        kx, kz = hip[0] + l1 * math.sin(th), hip[1] - l1 * math.cos(th)
+        sh = math.atan2(foot[0] - kx, -(foot[1] - kz))
+        return th, sh
+
+
+def animate(T, frames, fps, path, face_at, gesture=None, blink=(1.3, 3.1, 4.4)):
+    """path(t) -> (x, y) ground position; face_at(t) -> yaw (rad) when standing; gesture(t) -> dict of arm overrides.
+    Walk built from the guides: stride from the speed, cadence about 1.9 steps a second, planted feet never slide."""
+    yaw = None; phase = 0.0; prevp = None; W = 0.0; prev_yaw = None; turnphase = 0.0; yawH = None; lead = 0.0
+    for f in frames:
+        t = (f - 1) / fps; dt = 1 / fps
+        p0 = Vector((*path(t - 0.5 * dt), 0)); p1 = Vector((*path(t + 0.5 * dt), 0)); v = (p1 - p0) / dt; spd = v.length
+        tgt = math.atan2(v.y, v.x) if spd > 0.2 else face_at(t)
+        if yaw is None: yaw = tgt
+        d = (tgt - yaw + math.pi) % (2 * math.pi) - math.pi
+        yaw += d * (1 - math.exp(-dt / (0.08 if spd > 0.2 else 0.16)))
+        om = 0.0 if prev_yaw is None else (yaw - prev_yaw) / dt; prev_yaw = yaw
+        # the head leads a turn: it looks ahead to where the body is going
+        lead += (max(-0.5, min(0.5, om * 0.22)) - lead) * (1 - math.exp(-dt / 0.1))
+        W += ((1.0 if spd > 0.25 else 0.0) - W) * (1 - math.exp(-dt / 0.15))
+        turning = 1.0 if (spd < 0.25 and abs(om) > 0.9) else 0.0
+        cad = max(0.95, spd / 1.25)                         # cycles per second (two steps per cycle)
+        phase += cad * dt * max(W, 0.0) + 1.6 * dt * turning * (1 - W)
+        p = phase % 1.0
+        x, y = path(t)
+        T.root.location = (x, y, 0); T.root.rotation_euler = (0, 0, yaw)
+        # ---- legs: planted foot moves back at the walking speed (no sliding), swing foot arcs forward
+        st = 0.6; stride = spd / cad * st if W > 0.05 else 0.0
+        bob = -0.028 * W * math.cos(4 * math.pi * (p - 0.09))
+        hipz = T.HIP - 0.02 * W + bob - 0.012 * turning * abs(math.sin(2 * math.pi * p))
+        T.hips.location = (0, 0.018 * W * math.sin(2 * math.pi * p), hipz)
+        T.hips.rotation_euler = (R(2.5) * W * math.sin(2 * math.pi * p), 0, R(9) * W * math.sin(2 * math.pi * p))   # pelvis tilt and turn
+        T.torso.rotation_euler = (0, R(3) * W, -R(14) * W * math.sin(2 * math.pi * p))                                 # lean forward a touch, shoulders counter-rotate
+        swing = {}
+        for side, o in (("L", 0.0), ("R", 0.5)):
+            q = (p + o) % 1.0; lift = max(W, turning)
+            if q < st:
+                u = q / st; fx = (stride / 2 - stride * u) * W; fz = 0.0
+                pitch = (R(-14) * (1 - u / 0.12) if u < 0.12 else (R(22) * (u - 0.75) / 0.25 if u > 0.75 else 0.0)) * lift   # heel strike, flat, toe-off
+            else:
+                u = (q - st) / (1 - st); e = 0.5 - 0.5 * math.cos(math.pi * u)
+                fx = (-stride / 2 + stride * e) * W; fz = (0.11 * W + 0.06 * turning) * math.sin(math.pi * u)
+                pitch = (R(30) * (1 - u / 0.3) if u < 0.3 else R(-10) * (u - 0.3) / 0.7) * lift
+            hip = (0.0, hipz)
+            th, sh = T.ik(hip, (fx, fz + T.ANK), T.THIGH, T.SHIN)
+            tj, kj, aj = T.leg[side]
+            tj.rotation_euler = (0, -th, 0); kj.rotation_euler = (0, -(sh - th), 0); aj.rotation_euler = (0, pitch + sh, 0)   # foot pitch: + = toe down
+            swing[side] = th
+        # ---- arms: pendulums opposite the legs, elbow bends more on the forward swing, a little out from the coat
+        for side, opp, s in (("L", "R", 1), ("R", "L", -1)):
+            sj, ej, hj = T.arm[side]
+            a = 0.95 * swing[opp] * W
+            sj.rotation_euler = (R(7) * s, -a, 0); ej.rotation_euler = (0, -(R(12) + max(0.0, a) * 0.9), 0)
+        if gesture:
+            g = gesture(t)
+            for side, (sr, er) in g.items():
+                sj, ej, hj = T.arm[side]; k = sr.pop("k", 1.0)
+                cur_s, cur_e = Euler(sj.rotation_euler), Euler(ej.rotation_euler)
+                sj.rotation_euler = tuple(cur_s[i] * (1 - k) + sr.get("xyz"[i], cur_s[i]) * k for i in range(3))
+                ej.rotation_euler = tuple(cur_e[i] * (1 - k) + er.get("xyz"[i], cur_e[i]) * k for i in range(3))
+        # ---- head: leads turns, counters the bob a little
+        T.neck.rotation_euler = (0, R(-2) * W, lead * 0.6 - T.torso.rotation_euler.z * 0.6)
+        T.head.rotation_euler = (0, R(3) * W * math.cos(4 * math.pi * p), lead * 0.4)
+        for e in T.eyes:
+            b = min([abs(t - tb) for tb in blink]); e.scale = (0.6, 0.85, 1.25 * (0.12 if b < 0.05 else (0.5 if b < 0.09 else 1.0)))
+        T.key(f)
+    # smooth curves (bezier) between the per-frame keys are fine; make them linear so nothing overshoots
+    for o in T.all:
+        ad = o.animation_data
+        if ad and ad.action:
+            for fc in ad.action.fcurves:
+                for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
