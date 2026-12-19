@@ -452,3 +452,24 @@ export function renderPNG(obj) {
   const svg = r.domElement.outerHTML.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
   return new Resvg(svg, { fitTo: { mode: 'width', value: SIZE }, background: 'rgba(0,0,0,0)' }).render().asPng();
 }
+
+// ------------------------------------------------------------------ the drawn 2D head alone (for a 3D body)
+// The head, cap and face exactly as the 2D character draws them, for the view the 3D head has (flip/back from its angle to the
+// camera). Drawn with the neck at (0, neckY); mirrored for the other side like the full character.
+export function headOnly(P, neckY = 60) {
+  const root = new THREE.Group(), g = new THREE.Group(); root.add(g);
+  const fl = P.flipH ?? P.flip ?? 1;
+  Q = ease((1 - Math.abs(fl) - 0.1) / 0.8); BK = clamp(P.backH ?? P.back ?? 0, 0, 1); FV = 1 - ease(BK / 0.35);
+  root.scale.x = Math.sign(fl) || 1;
+  head(g, P, [0, neckY]);
+  return root;
+}
+// render only a box of the drawing (l..r, b..t in drawing units) at the same line weight per unit as a full card
+export function renderBox(obj, l, r, b, t) {
+  const scene = new THREE.Scene(); scene.add(obj);
+  const cam = new THREE.OrthographicCamera(l, r, t, b, -50, 50); cam.position.z = 10;
+  const w = Math.round((r - l) * PX), h = Math.round((t - b) * PX);
+  const rr = new SVGRenderer(); rr.setSize(w, h); rr.setClearColor(0x000000, 0); rr.render(scene, cam);
+  const svg = rr.domElement.outerHTML.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+  return new Resvg(svg, { fitTo: { mode: 'width', value: w }, background: 'rgba(0,0,0,0)' }).render().asPng();
+}

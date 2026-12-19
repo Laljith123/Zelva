@@ -11,7 +11,7 @@ turning on the spot steps the feet; gestures are keyed poses blended in.
 Outline: an inverted hull per part (a slightly larger copy whose camera-facing side is see-through), so the ink line stays the
 same thickness at every angle. Colours: mostly flat (emission) with a little real light so it sits in the world.
 """
-import bpy, bmesh, math
+import bpy, bmesh, math, os
 from mathutils import Vector, Euler
 
 R = math.radians
@@ -380,3 +380,59 @@ def perform(T, frames, fps, at, yaw, keys, chair=None, blink=()):
             for fc in ad.action.fcurves:
                 const = fc.data_path == "scale" and (o in T.mouth.values() or o in (T.tear, T.sweat))
                 for kp in fc.keyframe_points: kp.interpolation = "CONSTANT" if const else "LINEAR"
+
+
+# ================================================================== the drawn 2D head on the 3D body
+HEAD_PARTS = ("_skull", "_hair", "_eye", "_glint", "_brow", "_smile", "_frown", "_flat", "_O", "_laugh", "_tongue", "_grim", "_teeth",
+              "_tear", "_sweat", "_cap", "_band", "_visor")
+K_UNIT = 0.245 / 23          # metres per drawing unit (the drawn head's radius is 23 units, the 3D head's 0.245 m)
+BOX = (-49, 47, -2, 74)      # the drawn head's box around the neck point, in drawing units (l, r, b, t)
+
+
+def head_angles(T, cam, frames, path_json):
+    """for each frame: the head's angle to the camera (0 = facing it, + toward screen right), as the 2D drawing needs it"""
+    import json
+    sc = bpy.context.scene; out = {}
+    for f in frames:
+        sc.frame_set(f); m = T.head.matrix_world; hp = m.translation; cp = cam.matrix_world.translation
+        fw = (m.to_3x3() @ Vector((1, 0, 0))); hv = Vector((fw.x, fw.y)); hv = hv.normalized() if hv.length > 1e-6 else Vector((1, 0))
+        dd = cp - hp; a = math.atan2(dd.x, -dd.y); right = Vector((math.cos(a), math.sin(a))); tc = Vector((dd.x, dd.y)).normalized()
+        out[f] = round(math.atan2(hv.dot(right), hv.dot(tc)), 4)
+    json.dump(out, open(path_json, "w"))
+
+
+def face_card(T, cam, frames, png_dir, name="headcard", fwd=0.03):
+    """hide the modelled head and put the drawn 2D head on a card that always faces the camera, on the 3D head's position,
+    turned with the head's roll (a head tilt)"""
+    from mathutils import Quaternion
+    for o in T.all:
+        if any(p in o.name for p in HEAD_PARTS): o.hide_render = True
+    for o in list(T.mouth.values()) + [T.tear, T.sweat]:
+        o.hide_render = True
+        for c in o.children: c.hide_render = True
+    l, r, b, t = BOX; w, h = (r - l) * K_UNIT, (t - b) * K_UNIT
+    bpy.ops.mesh.primitive_plane_add(size=1); o = bpy.context.active_object; o.name = name; o.scale = (w, h, 1)
+    files = sorted(x for x in os.listdir(png_dir) if x.endswith(".png"))
+    img = bpy.data.images.load(os.path.join(png_dir, files[0])); img.source = "SEQUENCE"
+    m = bpy.data.materials.new(name); m.use_nodes = True; n, lk = m.node_tree.nodes, m.node_tree.links
+    for x in list(n): n.remove(x)
+    out = n.new("ShaderNodeOutputMaterial"); tx = n.new("ShaderNodeTexImage"); tx.image = img; tx.interpolation = "Cubic"
+    iu = tx.image_user; iu.frame_duration = len(files); iu.frame_start = 1; iu.frame_offset = 0; iu.use_auto_refresh = True
+    em = n.new("ShaderNodeEmission"); tr = n.new("ShaderNodeBsdfTransparent"); mx = n.new("ShaderNodeMixShader")
+    lk.new(tx.outputs["Color"], em.inputs["Color"]); lk.new(tx.outputs["Alpha"], mx.inputs[0]); lk.new(tr.outputs[0], mx.inputs[1]); lk.new(em.outputs[0], mx.inputs[2])
+    lk.new(mx.outputs[0], out.inputs[0]); m.blend_method = "HASHED"; o.data.materials.append(m); o.visible_shadow = True
+    # the box's centre sits (l+r)/2 across and (b+t)/2 up from the neck point; the drawn head's centre is 26 units above the neck
+    up_off = ((b + t) / 2 - 26) * K_UNIT
+    sc = bpy.context.scene; prevq = None
+    o.rotation_mode = "QUATERNION"
+    for f in frames:
+        sc.frame_set(f); mw = T.head.matrix_world; hp = mw.translation.copy(); cp = cam.matrix_world.translation
+        d = (cp - hp).normalized(); q = d.to_track_quat("Z", "Y")
+        cr = cam.matrix_world.to_3x3() @ Vector((1, 0, 0)); cu = cam.matrix_world.to_3x3() @ Vector((0, 1, 0))
+        hu = mw.to_3x3() @ Vector((0, 0, 1)); roll = math.atan2(hu.dot(cr), hu.dot(cu))
+        q = q @ Quaternion((0, 0, 1), -roll)
+        if prevq is not None and q.dot(prevq) < 0: q.negate()
+        prevq = q.copy()
+        o.rotation_quaternion = q; o.location = hp + (q @ Vector((0, 1, 0))) * up_off + d * fwd
+        o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_quaternion", frame=f)
+    return o
