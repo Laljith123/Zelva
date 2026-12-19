@@ -113,19 +113,26 @@ class Toon:
         # eyes (dots with a glint), brows and a smile, sitting on the face
         self.eyes = []
         for s in (1, -1):
-            ex, ey, ez = self._on(HR, 27 * s, 8)
-            e = _obj(f"{name}_eye{s}", _sph(0.03, 16, 8), M["eye"], self.head, loc=(ex, ey, ez), scale=(1.0, 0.85, 1.25), ink=0.0)
+            ex, ey, ez = self._on(HR, 27 * s, 4)
+            e = _obj(f"{name}_eye{s}", _sph(0.038, 16, 8), M["eye"], self.head, loc=(ex, ey, ez), scale=(1.0, 0.85, 1.25), ink=0.0)
             e.rotation_euler = (0, 0, math.atan2(ey, ex)); self.eyes.append(e)
-            gx, gy, gz = self._on(HR + 0.02, 27 * s - 3, 12)
+            gx, gy, gz = self._on(HR + 0.026, 27 * s - 3, 9)
             _obj(f"{name}_glint{s}", _sph(0.008, 8, 4), M["white"], self.head, loc=(gx, gy, gz), ink=0.0)
-            bx, by, bz = self._on(HR + 0.004, 27 * s, 24)
-            b = _obj(f"{name}_brow{s}", _cyl(0.006, 0.06, 8), M["eye"], self.head, loc=(bx, by, bz), rot=(R(90), 0, math.atan2(by, bx)), ink=0.0)
+        # brows: a bar on a pivot that faces out of the face (raise = move up, tilt = turn about the outward axis)
+        self.brows = {}
+        for s in (1, -1):
+            bx, by, bz = self._on(HR + 0.004, 27 * s, 21)
+            pv = _empty(f"{name}_browp{s}", self.head, (bx, by, bz)); pv.rotation_euler = (0, 0, math.atan2(by, bx))
+            b = _obj(f"{name}_brow{s}", _cyl(0.01, 0.075, 8), M["eye"], pv, rot=(R(90), 0, 0), ink=0.0)
+            self.brows[s] = (pv, b, (bx, by, bz))
+        self.eye0 = [tuple(e.location) for e in self.eyes]
         self._smile(name, M["eye"], HR)
+        self._mouths(name, M, HR)
         # cap: crown and a visor that points forward
-        _obj(name + "_cap", _sph(HR * 1.06, 32, 16), M["cap"], self.head, loc=(0, 0, 0.075), scale=(1.0, 1.0, 0.74), ink=0.027)
+        _obj(name + "_cap", _sph(HR * 1.06, 32, 16), M["cap"], self.head, loc=(0, 0, 0.105), scale=(1.0, 1.0, 0.74), ink=0.027)
         self._cut(name + "_cap", keep=lambda v: v.co.z > 0.18 * HR)
-        _obj(name + "_band", _cyl(HR * 1.045, 0.055, 32), M["coatD"], self.head, loc=(0, 0, 0.09), ink=0.015)
-        _obj(name + "_visor", _cyl(0.17, 0.016, 24), M["visor"], self.head, loc=(0.2, 0, 0.06), rot=(0, R(-8), 0), scale=(0.75, 1.0, 1.0), ink=0.015)
+        _obj(name + "_band", _cyl(HR * 1.045, 0.055, 32), M["coatD"], self.head, loc=(0, 0, 0.12), ink=0.015)
+        _obj(name + "_visor", _cyl(0.17, 0.016, 24), M["visor"], self.head, loc=(0.2, 0, 0.09), rot=(0, R(-8), 0), scale=(0.75, 1.0, 1.0), ink=0.015)
         self._cut(name + "_visor", keep=lambda v: v.co.x > -0.02)
         # legs (L = +Y, R = -Y)
         self.leg = {}
@@ -160,15 +167,42 @@ class Toon:
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep(v)], context="VERTS"); bm.to_mesh(o.data); bm.free()
 
     def _smile(self, name, mat, HR):
-        bpy.ops.mesh.primitive_torus_add(major_radius=0.075, minor_radius=0.0085, major_segments=32, minor_segments=8)
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.09, minor_radius=0.011, major_segments=32, minor_segments=8)
         o = bpy.context.active_object; o.name = name + "_smile"; o.data.materials.append(mat)
         bm = bmesh.new(); bm.from_mesh(o.data)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > -0.045], context="VERTS"); bm.to_mesh(o.data); bm.free()
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > -0.054], context="VERTS"); bm.to_mesh(o.data); bm.free()
         for p in o.data.polygons: p.use_smooth = True
         # stand it on the face: torus in the XY plane -> turn it to the YZ plane, lower arc down, pushed to the skin
         o.parent = self.head; o.rotation_euler = (R(90), 0, R(90)); o.location = (HR * 0.97, 0, -0.02)
         o.scale = (1.0, 1.0, 0.6)
         self.smile = o
+
+    def _mouths(self, name, M, HR):
+        """flat mouth shapes, one shown at a time (like a drawn mouth chart): smile, frown, flat, O, laugh, grimace; plus a tear and a sweat drop"""
+        red = _mat(name + "_tongue", (0.75, 0.22, 0.2)); blue = _mat(name + "_drop", (0.55, 0.8, 1.0))
+        self.mouth = {"smile": self.smile}
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.085, minor_radius=0.011, major_segments=32, minor_segments=8)
+        o = bpy.context.active_object; o.name = name + "_frown"; o.data.materials.append(M["eye"])
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < 0.05], context="VERTS"); bm.to_mesh(o.data); bm.free()
+        o.parent = self.head; o.rotation_euler = (R(90), 0, R(90)); o.location = (HR * 0.95, 0, -0.125); o.scale = (1.0, 1.0, 0.55); self.mouth["frown"] = o
+        self.mouth["flat"] = _obj(name + "_flat", _cyl(0.011, 0.1, 8), M["eye"], self.head, loc=(0.238, 0, -0.07), rot=(R(90), 0, 0), ink=0.0)
+        self.mouth["O"] = _obj(name + "_O", _sph(0.042, 20, 10), M["eye"], self.head, loc=(0.229, 0, -0.088), scale=(0.3, 0.75, 1.1), ink=0.0)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.078, depth=0.01)
+        o = bpy.context.active_object; o.name = name + "_laugh"; o.data.materials.append(M["eye"])
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > 0.004], context="VERTS"); bm.to_mesh(o.data); bm.free()
+        o.parent = self.head; o.rotation_euler = (R(90), 0, R(90)); o.location = (0.236, 0, -0.035); self.mouth["laugh"] = o
+        t = _obj(name + "_tongue", _sph(0.026, 16, 8), red, o, loc=(0, -0.058, 0.006), scale=(1.0, 0.45, 0.25), ink=0.0)
+        g = _obj(name + "_grim", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["eye"], self.head, loc=(0.234, 0, -0.075), scale=(0.012, 0.12, 0.042), ink=0.0, smooth=False)
+        _obj(name + "_teeth", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["white"], g, loc=(0.4, 0, 0.0), scale=(0.5, 0.86, 0.32), ink=0.0, smooth=False)
+        self.mouth["grimace"] = g
+        tx, ty, tz = self._on(HR + 0.006, 30, -16)
+        self.tear = _obj(name + "_tear", _sph(0.016, 12, 8), blue, self.head, loc=(tx, ty, tz), scale=(0.5, 0.75, 1.3), ink=0.006)
+        sx, sy, sz = self._on(HR + 0.01, -58, 2)
+        self.sweat = _obj(name + "_sweat", _sph(0.02, 12, 8), blue, self.head, loc=(sx, sy, sz), scale=(0.5, 0.8, 1.35), ink=0.006)
+        self.base_scale = {o.name: tuple(o.scale) for o in list(self.mouth.values()) + [self.tear, self.sweat]}
+
+    def show(self, o, on, f):
+        bs = self.base_scale[o.name]; o.scale = bs if on else (1e-4, 1e-4, 1e-4); o.keyframe_insert("scale", frame=f)
 
     # ------------------------------------------------------------------ motion
     def key(self, f):
@@ -256,3 +290,93 @@ def animate(T, frames, fps, path, face_at, gesture=None, blink=(1.3, 3.1, 4.4)):
         if ad and ad.action:
             for fc in ad.action.fcurves:
                 for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+
+
+# ================================================================== acting on the spot: sitting, standing, emotions
+# A pose sets the body (sit, lean, head, arms) and the face (brows, eyes, mouth). Numbers ease from one key to the next
+# (smoothstep over each key's ease time); the mouth shape, tear and sweat switch at the middle of the ease, like a drawn mouth chart.
+# arms: side -> (fwd, out, elbow_fwd, elbow_in) in degrees (fwd: arm forward, out: away from the body, elbow_in: forearm toward the chest)
+NEUTRAL = dict(sit=0.0, lean=0.0, hpitch=0.0, hyaw=0.0, hroll=0.0, bounce=0.0, shake=0.0,
+               arms={"L": (4, 7, 12, 0), "R": (4, 7, 12, 0)},
+               brow_up={1: 0.0, -1: 0.0}, brow_in={1: 0.0, -1: 0.0}, eye_open=1.0, eye_size=1.0, eye_up=0.0, mouth="smile", tear=0, sweat=0)
+POSES = {
+    "neutral": {},
+    "happy": dict(hroll=6, hpitch=-4, arms={"L": (8, 14, 20, 0), "R": (8, 14, 20, 0)}, brow_up={1: 0.012, -1: 0.012}, mouth="smile", eye_size=1.05),
+    "laugh": dict(hpitch=-14, lean=-4, bounce=1.0, arms={"L": (28, 8, 95, 35), "R": (28, 8, 95, 35)}, brow_up={1: 0.016, -1: 0.016}, eye_open=0.12, mouth="laugh"),
+    "sad": dict(hpitch=18, lean=9, arms={"L": (2, 3, 5, 0), "R": (2, 3, 5, 0)}, brow_up={1: 0.006, -1: 0.006}, brow_in={1: 18, -1: 18}, eye_open=0.62, mouth="frown", tear=1),
+    "angry": dict(hpitch=6, lean=8, arms={"L": (10, 22, 70, 28), "R": (10, 22, 70, 28)}, brow_up={1: -0.012, -1: -0.012}, brow_in={1: -24, -1: -24}, eye_open=0.7, mouth="grimace", shake=0.35),
+    "surprised": dict(hpitch=-8, lean=-6, arms={"L": (35, 32, 80, 0), "R": (35, 32, 80, 0)}, brow_up={1: 0.03, -1: 0.03}, eye_size=1.35, mouth="O"),
+    "scared": dict(hpitch=4, lean=-8, shake=1.0, arms={"L": (62, 14, 95, 30), "R": (62, 14, 95, 30)}, brow_up={1: 0.022, -1: 0.022}, brow_in={1: 20, -1: 20}, eye_size=1.3, mouth="grimace", sweat=1),
+    "thinking": dict(hroll=-8, hyaw=-12, hpitch=-6, arms={"L": (25, 4, 75, 60), "R": (52, 10, 128, 22)}, brow_up={1: 0.02, -1: -0.004}, brow_in={1: -6, -1: 10}, eye_up=0.02, mouth="flat"),
+}
+
+
+def pose(name, **over):
+    p = {k: (dict(v) if isinstance(v, dict) else v) for k, v in NEUTRAL.items()}
+    for k, v in {**POSES.get(name, {}), **over}.items():
+        p[k] = dict(v) if isinstance(v, dict) else v
+    return p
+
+
+def perform(T, frames, fps, at, yaw, keys, chair=None, blink=()):
+    """at: (x, y) where he stands; yaw: where he faces (rad); keys: [(t, pose, ease_s)]. chair: local x of the seat's middle
+    (behind him) and its height, e.g. (-0.16, 0.45). Sitting lowers the hips back onto the seat over the feet, leaning forward on the
+    way down and up (as people do); seated, the thighs lie on the seat and the shins hang down."""
+    import random
+    rnd = random.Random(7)
+    def sm(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
+    def state(t):
+        cur = keys[0][1]
+        for i in range(1, len(keys)):
+            t1, p1, d = keys[i]
+            if t < t1: break
+            u = sm((t - t1) / max(d, 1e-3)); prev = cur
+            cur = {}
+            for k, v in p1.items():
+                a = prev[k]
+                if isinstance(v, dict): cur[k] = {kk: (tuple(a[kk][j] + (v[kk][j] - a[kk][j]) * u for j in range(len(v[kk]))) if isinstance(v[kk], tuple) else a[kk] + (v[kk] - a[kk]) * u) for kk in v}
+                elif isinstance(v, str): cur[k] = v if u >= 0.5 else a
+                else: cur[k] = a + (v - a) * u
+        return cur
+    sx, sz = chair if chair else (-0.16, 0.45)
+    for f in frames:
+        t = (f - 1) / fps; P = state(t)
+        T.root.location = (*at, 0); T.root.rotation_euler = (0, 0, yaw)
+        k = sm(P["sit"]); mid = math.sin(math.pi * k)                       # 0 standing, 1 seated; mid = halfway (leaning most)
+        bounce = P["bounce"] * 0.018 * abs(math.sin(t * 2 * math.pi * 3.2)); shake = P["shake"] * 0.006 * math.sin(t * 2 * math.pi * 11)
+        hipx = (sx * k) + shake; hipz = T.HIP + (sz + 0.06 - T.HIP) * k - 0.02 * mid + bounce
+        T.hips.location = (hipx, 0, hipz); T.hips.rotation_euler = (0, 0, 0)
+        lean = R(P["lean"]) + R(32) * mid - R(4) * k                         # lean forward through the sit-down and stand-up
+        T.torso.rotation_euler = (0, lean, 0)
+        # legs: feet stay planted; seated, they sit a little forward under the knees
+        for side, yo in (("L", 0.0), ("R", 0.0)):
+            fx = 0.30 * k + 0.0 * (1 - k); th, shn = T.ik((hipx, hipz), (fx, T.ANK), T.THIGH, T.SHIN)
+            tj, kj, aj = T.leg[side]
+            tj.rotation_euler = (0, -th, 0); kj.rotation_euler = (0, -(shn - th), 0); aj.rotation_euler = (0, shn, 0)
+        for side, sg in (("L", 1), ("R", -1)):
+            fw, out, ef, ei = P["arms"][side]; sj, ej, hj = T.arm[side]
+            fw += 25 * mid                                                    # hands come forward to balance as he sits or stands
+            sj.rotation_euler = (R(out) * sg, -R(fw) - lean * 0.0, 0); ej.rotation_euler = (-R(ei) * sg, -R(ef), 0)
+        T.neck.rotation_euler = (R(P["hroll"]) * 0.5, R(P["hpitch"]) * 0.5 - lean * 0.4, R(P["hyaw"]) * 0.5)
+        T.head.rotation_euler = (R(P["hroll"]) * 0.5, R(P["hpitch"]) * 0.5, R(P["hyaw"]) * 0.5)
+        # face
+        for s_ in (1, -1):
+            pv, b, base = T.brows[s_]
+            pv.location = (base[0], base[1], base[2] + P["brow_up"][s_]); b.rotation_euler = (R(90) - R(P["brow_in"][s_]) * s_, 0, 0)
+        bl = min([abs(t - tb) for tb in blink] + [9])
+        lid = 0.12 if bl < 0.05 else (0.5 if bl < 0.09 else 1.0)
+        for i, e in enumerate(T.eyes):
+            x0, y0, z0 = T.eye0[i]; e.location = (x0, y0, z0 + P["eye_up"])
+            sz_ = P["eye_size"]; e.scale = (1.0, 0.85 * sz_, 1.25 * sz_ * P["eye_open"] * lid)
+        for nm, o in T.mouth.items(): T.show(o, nm == P["mouth"], f)
+        T.show(T.tear, P["tear"] > 0.5, f); T.show(T.sweat, P["sweat"] > 0.5, f)
+        for s_ in (1, -1):
+            T.brows[s_][0].keyframe_insert("location", frame=f); T.brows[s_][1].keyframe_insert("rotation_euler", frame=f)
+        for e in T.eyes: e.keyframe_insert("location", frame=f)
+        T.key(f)
+    for o in T.all + list(T.mouth.values()) + [T.tear, T.sweat] + [b for _, b, _ in T.brows.values()]:
+        ad = o.animation_data
+        if ad and ad.action:
+            for fc in ad.action.fcurves:
+                const = fc.data_path == "scale" and (o in T.mouth.values() or o in (T.tear, T.sweat))
+                for kp in fc.keyframe_points: kp.interpolation = "CONSTANT" if const else "LINEAR"
