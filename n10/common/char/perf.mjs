@@ -47,7 +47,7 @@ export function build(tr) {
   }
   // ---- walk from the plan: speed weight, signed card speed, integrated stride phase
   const plan = tr.plan?.frames ?? {};
-  let phase = 0, Wv = 0, dirS = getPath(raw[0], 'dir') ?? -1, turnS = { from: -(getPath(raw[0], 'dir') ?? -1), to: -(getPath(raw[0], 'dir') ?? -1), cur: -(getPath(raw[0], 'dir') ?? -1), t0: -99, d: 1 }, swayV = 0, sway = 0, bunV = 0, bun = 0, prevLook = raw[0]['face.look'] ?? 0, prevHx = 0, viewU = null, prevA0 = null, stepU = 0;
+  let phase = 0, Wv = 0, dirS = getPath(raw[0], 'dir') ?? -1, turnS = { from: -(getPath(raw[0], 'dir') ?? -1), to: -(getPath(raw[0], 'dir') ?? -1), cur: -(getPath(raw[0], 'dir') ?? -1), t0: -99, d: 1 }, swayV = 0, sway = 0, bunV = 0, bun = 0, prevLook = raw[0]['face.look'] ?? 0, prevHx = 0, viewU = null, prevA0 = null, stepU = 0, prevTu = null;
   // springs for brows and secondary motion
   const springs = {}; const spr = (name, target, k = 260, damp = 20) => { const s = springs[name] ?? (springs[name] = { x: target, v: 0 }); const n = 12, dt = 1 / FPS / n; for (let j = 0; j < n; j++) { const a = k * (target - s.x) - damp * s.v; s.v += a * dt; s.x += s.v * dt; } return s.x; };
   // ---- blinks: auto every 2.5..4.5 s and right after big look changes; suppressed while eyes are wide (fear, shock)
@@ -112,10 +112,14 @@ export function build(tr) {
       // smoothed on that continuous angle, so going round through the back never jumps; then it maps to the drawing:
       // |a| <= 90: front half (flip -1..1, back 0); beyond 90: back half (flip goes back toward 0, back rises to 1 at 180)
       let tu = th; if (viewU !== null) tu = viewU + ((th - viewU + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; viewU = tu;
-      const a0 = spr('viewA', tu, 380, 39), a = ((a0 + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-      const r = -a / (Math.PI / 2), ar = Math.abs(r);
-      if (ar <= 1) { P.flip = r; P.back = 0; } else { P.flip = Math.sign(r) * (2 - ar); P.back = ar - 1; }
-      if (Math.abs(P.flip) < 0.02) P.flip = (P.flip < 0 || (P.flip === 0 && r < 0)) ? -0.02 : 0.02;
+      // staggered turn (as a real body turns): the head leads (looks where it is going), the body follows a beat later
+      const tv = prevTu === null ? 0 : (tu - prevTu) * FPS; prevTu = tu;
+      const a0 = spr('viewA', tu, 200, 28.3), aH = spr('viewH', tu + clamp(tv * 0.14, -0.6, 0.6), 620, 49.8);
+      const wrap = x => ((x + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+      const view = x => { const r = -wrap(x) / (Math.PI / 2), ar = Math.abs(r); let fl = ar <= 1 ? r : Math.sign(r) * (2 - ar); const bk = ar <= 1 ? 0 : ar - 1;
+        if (Math.abs(fl) < 0.02) fl = (fl < 0 || (fl === 0 && r < 0)) ? -0.02 : 0.02; return [fl, bk]; };
+      [P.flip, P.back] = view(a0); [P.flipH, P.backH] = view(aH);
+      P.turnRate = clamp(spr('turnRate', tv, 90, 19) / 4, -1, 1);   // banks the body into a turn
       delete P.turnP;
       // turning on the spot: the feet step round with the turn (one step pair per quarter turn), never a turntable spin
       const om = prevA0 === null ? 0 : (a0 - prevA0) * FPS; prevA0 = a0;

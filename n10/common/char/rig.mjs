@@ -96,7 +96,7 @@ function legs(P) {
 // ------------------------------------------------------------------ character
 export function character(P) {
   const root = new THREE.Group(), g = new THREE.Group(); root.add(g);
-  const fl = P.flip ?? 1; Q = ease((1 - Math.abs(fl) - 0.1) / 0.8); BK = clamp(P.back ?? 0, 0, 1); FV = 1 - ease(BK / 0.6);
+  const fl = P.flip ?? 1; Q = ease((1 - Math.abs(fl) - 0.1) / 0.8); BK = clamp(P.back ?? 0, 0, 1); FV = 1 - ease(BK / 0.35);
   root.scale.x = Math.sign(fl) || 1;   // 1 = faces left (as drawn), -1 = faces right; in between the rig turns through three-quarter and front views
   const t = P.t, O = P.outfit, skin = O.skin ?? SKIN;
   const L = legs(P);
@@ -122,7 +122,10 @@ export function character(P) {
   }
   // ---- arms: hand targets relative to the shoulders, blended upstream (no pose pops)
   const tw = (P.loco === 'walk' ? L.twist * 1.5 : 0) * (1 - Q);
+  const ctr = P.loco === 'walk' ? Math.sin(2 * Math.PI * (L.p ?? 0)) * clamp(P.walkW ?? 1, 0, 1) * Q : 0;   // shoulder line tilts against the hips
+  g.rotation.z = (P.turnRate ?? 0) * 0.07 * (1 - 0.5 * Q);   // a lean into the turn
   const shY = neck[1] - 6.5, shB = [neck[0] + lerp(7, 13, Q) - tw, shY], shF = [neck[0] + lerp(-6, -13, Q) + tw, shY];
+  shB[1] += 1.8 * ctr; shF[1] -= 1.8 * ctr;
   const AL1 = 21, AL2 = 20, H = P.hands ?? { B: [4, -38, 1], F: [-3, -38, 1] };
   let tB = [shB[0] + H.B[0], shB[1] + H.B[1]], tF = [shF[0] + H.F[0], shF[1] + H.F[1]];
   if (Q > 0) {   // facing us or facing away: a forward/back swing is foreshortened, so its sideways part goes; the forward hand comes in and up a little instead
@@ -156,12 +159,15 @@ export function character(P) {
   props(g, P, aB, aF);
   drawArm(aF, 0.6, sleeve, true);
   if (P.propFront) props(g, { ...P, prop: P.propFront }, aB, aF, 0.7);
-  head(g, P, neck);
+  { const q0 = Q, b0 = BK, f0 = FV, flH = P.flipH ?? fl;
+    Q = ease((1 - Math.abs(flH) - 0.1) / 0.8); BK = clamp(P.backH ?? BK, 0, 1); FV = 1 - ease(BK / 0.35);
+    const hg = new THREE.Group(); g.add(hg); if (Math.sign(flH) !== Math.sign(fl)) { hg.scale.x = -1; hg.position.x = 2 * neck[0]; }
+    head(hg, P, neck); Q = q0; BK = b0; FV = f0; }
   return root;
 }
 
 function body(g, P, O, hip, neck, L) {
-  const t = P.t, hx = hip[0], nx = neck[0], ny = neck[1], wide = O.bodyW ?? 1;
+  const t = P.t, hx = hip[0], nx = neck[0], ny = neck[1], wide = (O.bodyW ?? 1) * lerp(0.86, 1.07, Q);
   const bx = yy => hx + (nx - hx) * (yy - hip[1]) / (ny - hip[1]);
   if ((P.medalOn ?? 0) > 0.5) { const yy = ny - 13, x = bx(yy) - 4 * (1 - Q) - 5 * Q; fill(g, [[x - 2, yy + 4], [x + 2, yy + 4], [x + 1.6, yy], [x - 1.6, yy]], 0x9a1a6a, 0.12, 0.5, false); fill(g, circ(x, yy - 2.4, 2.4, 12), 0xd8c070, 0.13, 0.7); }
   const swing = (P.sway ?? 0) * (1 - Q);                                 // secondary motion (lags the body, computed upstream)
